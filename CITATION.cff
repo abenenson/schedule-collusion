@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the paper if you use these results or their Lean formalization."
+title: "schedule-collusion"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Benenson
+    given-names: Adam
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/schedule-collusion"
+preferred-citation:
+  type: unpublished
+  title: "Collusion on schedules"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+  year: 2026
+  url: "https://github.com/abenenson/schedule-collusion/blob/main/paper/schedule-collusion.pdf"
