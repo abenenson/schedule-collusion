@@ -1,0 +1,1822 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.04}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[tableposition=top]{caption}
+\usepackage{placeins}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Collusion on schedules},pdfauthor={Adam Benenson}}
+\newcommand{\tabledisplay}{\abovedisplayshortskip=\abovedisplayskip
+  \belowdisplayshortskip=\belowdisplayskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\gain}{\alpha}
+\newcommand{\mgain}{\alpha^{\mathrm{mon}}}
+\DeclareMathOperator{\defect}{def}
+\title{Collusion on schedules}
+\author{Adam Benenson}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A schedule fixes which pairs of players meet. After the matches a rule
+elects a winner, possibly at random, and it must elect the unique
+unbeaten player whenever there is one. Unbeaten players are exactly the
+possible Condorcet winners, so this is Condorcet consistency for
+incomplete schedules. How much can two players gain by fixing their
+match? We determine the least worst-case pair gain on every finite
+schedule. If every component contains a cycle, it is $1-1/K$. Here $K$
+is the largest fractional matching of the edges whose loser lost just
+once, over outcomes in which everyone has lost. A monotone rule attains
+this value, and $K=J-\defect(G)$ for an induced-subgraph score $J$ and
+the critical independence deficiency. If some component is a tree, the
+price is $1/2$, $1/6$ and $1/13$ on the paths with three and five
+vertices and on the five-vertex fork, and zero on every other schedule
+with a tree component.
+We also classify pair prices when only unbeaten players may win. For
+coalitions of size $k$ the crowning constraints give the price whenever
+their packing number is at least $k+1$, and on bipartite schedules
+without a tree component for every $k$ up to the matching number, but
+not on $K_{2,3}$. If exactly one component is a tree, of order at least
+three, the triple price is $(n-3)/(3n-11)$ for $n\ge5$ players. On
+complete schedules with $n\ge5$ it is $2/5$. Except for NP- and
+APX-hardness of computing $K$ and asymptotics on random schedules,
+every numbered result is verified in Lean.
+\end{abstract}
+
+\section{Introduction}
+
+A tournament rule observes the results of the scheduled matches and
+elects a winner, possibly at random. On a round robin, Condorcet
+consistency requires a player who beats everyone to win. Two players
+can then profit by fixing their match, and for $n\ge3$ players the
+sharp worst-case gain is $1/3$~\cite{ssw}. Many competitions do not schedule every pair.
+Ding, Li and Wang~\cite[\S6]{dlw} list incomplete schedules among their
+open questions. We determine the optimal pair gain on every finite
+schedule.
+
+\paragraph{The model.}
+Let $G=(V,E)$ be a finite simple graph on $n\ge1$ players, the
+\emph{schedule}. Two players meet once if they are adjacent. An outcome
+$T$ orients each edge from winner to loser. A rule assigns probabilities
+$p_i(T)\ge0$ summing to one. A \emph{source} is a player with no incoming
+edge, that is, an unbeaten player. We require a unique source to win
+with probability one.
+
+This is Condorcet consistency for incomplete schedules. In the terminology
+of Aziz et al.~\cite{aziz}, a player is a \emph{possible} Condorcet winner
+if it beats everyone in some completion. These players are precisely
+the sources. Give an unbeaten player every missing win, and observe
+that no completion erases a loss. Our axiom therefore says that a unique
+possible Condorcet winner must win. A \emph{necessary} winner would have
+to have played and beaten everyone. Requiring only that winner to win
+would impose no condition on a cycle of length four, for example.
+
+Missing matches stay unplayed. At a tie we give the designer full
+discretion, even to elect a defeated player. The zero rule on a star
+exploits exactly this freedom. An isolated player is always unbeaten
+and can therefore block another player's claim. We also solve the
+variant that reserves the whole prize for unbeaten players whenever
+any exist.
+
+A coalition $S$ can replace $T$ by any $U$ agreeing with $T$ on every
+edge with at least one endpoint outside $S$. Its gain is
+\[
+  \sum_{i\in S}\bigl(p_i(U)-p_i(T)\bigr).
+\]
+Bounding this gain by $g$ for every change with $|S|\le k$ is the
+additive $k$-SNM-$g$ criterion~\cite{ssw,swzz}. A member may share in
+the gain without changing a match. For $k=2$ the only effective change
+reverses one edge. Write $\gain_k(G)$ for the least attainable bound.
+A rule is \emph{monotone} if turning a win into a loss cannot increase
+the thrower's probability. Write $\mgain_k(G)$ for the corresponding
+optimum. Both minima exist by compactness. Monotonicity links lotteries
+at outcomes differing in a single result, which prevents independent
+optimization at each outcome.
+
+\paragraph{The packing number.}
+At any outcome mark each edge whose loser has lost just once.
+Let $H_T$ be the undirected graph of marks. A fractional matching assigns
+nonnegative weights to edges with sum at most one at each vertex.
+Write $\nu^*$ for the maximum total weight. Put
+\[
+  K(G)=\max_{T\ \mathrm{sourceless}}\nu^*(H_T).
+\]
+Set $K=0$ if this maximum is empty. A tree component makes it empty
+since its edges cannot give every vertex a loss. Conversely, in each
+component with a cycle, direct one cycle consistently and point edges
+between distance levels away from it. Breaking remaining ties arbitrarily
+gives a sourceless outcome. This is the unit lower-bound case of the
+orientation problem studied by Hakimi~\cite{hakimi}.
+
+The packing number measures how many disjoint pairs can each crown one
+of their members. At a sourceless outcome, reversing a mark $i\to j$
+makes $j$ the unique source. A rule with pair bound $g$ must therefore
+already give $\{i,j\}$ at least $1-g$. Weighting these constraints by a
+fractional matching of marks gives $K(1-g)\le1$ (Lemma~\ref{lem:lower}).
+The classification below says that this is the only obstruction when
+every component contains a cycle. A tree component leaves no sourceless
+outcome, and then only three small trees have a positive price.
+
+Write $P_j$ for the $j$-vertex path and $F_5$ for the tree obtained by
+subdividing one edge of the three-leaf star. A single vertex counts as a tree.
+
+\begin{theorem}[Pair classification]\label{thm:main}
+For every finite nonempty schedule,
+{\tabledisplay
+\[
+  \gain_2(G)=
+  \begin{cases}
+   1-1/K(G) & \text{if every component contains a cycle},\\
+   1/2 & \text{if }G\cong P_3,\\
+   1/6 & \text{if }G\cong P_5,\\
+   1/13 & \text{if }G\cong F_5,\\
+   0 & \text{otherwise}.
+  \end{cases}
+\]}%
+In the first case the optimum also holds under monotonicity.
+\end{theorem}
+
+The exceptions concern the whole schedule. Adding even one isolated
+player to $P_3$ changes the price from $1/2$ to zero. We prove the first
+case in Theorem~\ref{thm:price} and the remaining cases in
+Section~\ref{sec:trees}. Figure~\ref{fig:classification} summarizes the
+classification and lists $K$ on four families.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth,every node/.style={align=center}]
+\node (q) at (0,0) {Does every component of $G$ contain a cycle?};
+\node (c) at (-4.1,-1.5) {$\gain_2(G)=\mgain_2(G)=1-1/K(G)$};
+\node (t) at (4.1,-1.5) {Is $G$ isomorphic to $P_3$, $P_5$ or $F_5$?};
+\node (e) at (2.3,-3.0) {$\gain_2(G)=1/2$, $1/6$ or $1/13$\\ respectively};
+\node (z) at (6.1,-3.0) {$\gain_2(G)=0$};
+\draw[->] (q) -- node[sloped,above]{yes} (c);
+\draw[->] (q) -- node[sloped,above]{no} (t);
+\draw[->] (t) -- node[sloped,above]{yes} (e);
+\draw[->] (t) -- node[sloped,above]{no} (z);
+\node[anchor=north] at (-4.1,-2.0) {%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Schedule & $K$ & $\gain_2$\\
+\midrule
+Complete, $n\ge3$ & $3/2$ & $1/3$\\
+Complete minus one match, $n\ge4$ & $2$ & $1/2$\\
+Disjoint union of cycles & $n/2$ & $1-2/n$\\
+Bipartite, matching number $\nu$ & $\nu$ & $1-1/\nu$\\
+\bottomrule
+\end{tabular}};
+\end{tikzpicture}
+\caption{The pair classification of Theorem~\ref{thm:main}. On the left
+branch the unrestricted and monotone optima agree
+(Theorem~\ref{thm:price}). The four families are treated in
+Theorem~\ref{thm:price}, Corollary~\ref{cor:delete} and
+Proposition~\ref{prop:sparse}. On the right branch the test concerns
+the whole schedule. Figure~\ref{fig:trees} draws the three exceptional
+trees.}
+\label{fig:classification}
+\end{figure}
+
+\paragraph{Further results.}
+Theorem~\ref{thm:graph} reads the packing number from the schedule:
+$K=J-\defect(G)$. Here $J$ is the best score of an induced disjoint
+union of isolates and chordless odd cycles, and $\defect(G)$ is the
+critical independence deficiency. Proposition~\ref{prop:sparse} derives
+the bipartite, regular and sparse-set consequences. In particular
+on bipartite schedules without a tree component $K$ is the matching number.
+Computing $K$ is NP-hard even on $6$-regular schedules, and the
+underlying maximization is APX-hard (Theorem~\ref{thm:hard}, a paper
+proof).
+
+The rule of Theorem~\ref{thm:price} is monotone, so monotonicity costs
+nothing when every component contains a cycle. The complete schedule
+is a knife-edge. Deleting a single match from a complete schedule on
+at least four players raises the price from $1/3$ to $1/2$, and every
+incomplete schedule without a tree component has price at least $1/2$
+(Corollary~\ref{cor:delete}).
+
+On trees monotonicity does cost something. A star with $m\ge3$ leaves
+has unrestricted price zero but monotone price $(m-1)/(m\,2^{m-2})$
+(Theorem~\ref{thm:star}). The fork has monotone price $1/8$ against the
+unrestricted $1/13$, and every tree with a perfect matching has
+monotone price zero (Proposition~\ref{prop:mono}). If the rule must
+give the whole prize to unbeaten players whenever there are any, the
+pair price is $1-1/K$, zero or $1/(2r)$, where $r$ counts the tree
+components (Theorem~\ref{thm:supported}).
+
+For coalitions of size $k$, at a sourceless outcome a player and all
+its beaters can crown that player. Packing these groups gives a number
+$K_k$ with $K_2=K$, and every gain bound $g$ satisfies $K_k(1-g)\le1$.
+The resulting lower bound $1-1/K_k$ is the unrestricted price once
+$K_k\ge k+1$ (Theorem~\ref{thm:ledger}). It is also the price for
+triples on complete schedules with $n\ge5$, where it equals $2/5$
+(Corollary~\ref{cor:complete}), and on bipartite schedules without a
+tree component for $2\le k\le\nu$ (Theorem~\ref{thm:bipledger}). On
+$K_{2,3}$ the triple price $6/11$ exceeds the prediction $1/2$
+(Theorem~\ref{thm:gap}). If exactly one component is a tree, of order
+at least three, the triple price is $(n-3)/(3n-11)$ for $n\ge5$ players
+in all (Theorem~\ref{thm:tree}). The count includes the players on
+cyclic components.
+Theorems~\ref{thm:gnp} and~\ref{thm:reg}, with paper proofs, compare
+$K$ with the independence number on random schedules.
+
+\paragraph{Related work.}
+Altman, Procaccia and Tennenholtz~\cite{apt} showed that no deterministic
+Condorcet-consistent rule resists pair manipulation, and Altman and
+Kleinberg~\cite{altman} extended this to randomized rules. Schneider,
+Schvartzman and Weinberg~\cite{ssw} kept Condorcet consistency and
+relaxed nonmanipulability to the additive criterion used here. The
+later work in Table~\ref{tab:prior} treats round robins. Pennock,
+Schoepflin and Wang~\cite{psw} relate a pair's gain to the sacrifice of
+the player who throws the match. We study additive joint gain at a
+fixed, possibly incomplete schedule.
+
+\begin{table}[!t]
+\centering
+\caption{Prior work on coalition manipulation of tournament rules.
+``Complete'' means a round robin. In the column $k$, ``all'' means every
+coalition size $k\ge2$. ``Monotone'' is ``yes'' when the work gives a
+monotone rule attaining its stated bound or determines the monotone
+optimum, and ``no'' when it states that its rule is not monotone. A dash
+means that this entry is not taken from the cited work.}
+\label{tab:prior}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}cc>{\raggedright\arraybackslash}p{6.9cm}@{}}
+\toprule
+Work & Schedules & $k$ & Monotone & Result used for comparison\\
+\midrule
+Altman, Procaccia, Tennenholtz~\cite{apt} & complete & 2 & yes &
+Deterministic rules: Condorcet consistency excludes zero pair gain.
+Some monotone non-imposing rule has zero pair gain for $n\ne3$
+(Thm.~4.4), but none for $n=3$ (Thm.~4.3).\\
+Altman, Kleinberg~\cite{altman} & complete & 2 & --- &
+Randomized rules: Condorcet consistency excludes zero pair gain.\\
+Schneider, Schvartzman, Weinberg~\cite{ssw} & complete & all & yes &
+Pair optimum $1/3$ for $n\ge3$, attained by a random single-elimination
+bracket. Lower bound $(k-1)/(2k-1)$ for $n\ge2k-1$.\\
+Schvartzman, Weinberg, Zlatin, Zuo~\cite{swzz} & complete & all & no &
+Gain at most $2/3$ for every $k$. The bound $(k-1)/(2k-1)$ is not tight
+for large $k$. Crowning constraints alone do not suffice.\\
+Ding, Weinberg~\cite{dw} & complete & 2 & --- &
+Randomized Death Match has pair gain at most $1/3$ (Thm.~23). It and
+the random bracket are optimal for independent near-uniform results
+(Thms.~30--31).\\
+Dinev, Weinberg~\cite{dinev} & complete & 3 & --- &
+Randomized Death Match has sharp triple gain $31/60$.\\
+Mik\v{s}an\'ik, Schvartzman, Soukup~\cite{mss} & complete & 3 & yes &
+SignificantOnly attains $1/2$ for $n\ge6$. Minimal winning groups.\\
+Pennock, Schvartzman, Xue~\cite{psx} & complete & 2 & --- &
+Partially transferable utility. For selfishness below one no fair rule
+prevents pair manipulation.\\
+Pennock, Schoepflin, Wang~\cite{psw} & complete & 2 & yes &
+A pair throws only if it gains $\lambda$ times the thrower's
+sacrifice. One monotone rule resists at $\lambda=11$, another keeps
+pair totals within the factor $3.5$.\\
+Ding, Li, Wang~\cite{dlw} & complete; incomplete open (\S6) & 2 & yes &
+Multiplicative and sacrifice-weighted pair gain.\\
+Yorke~\cite{yorke} & complete, $n\le8$ & 3 & yes &
+Exact optima $1/3$ for $n=3,4$ and $2/5$ for $5\le n\le8$.\\
+Benenson~\cite{deletion}, v1.0.0 & complete & 2, 3 & yes &
+Lean-verified rules. Random deletion bounds pair gain by the thrower's
+sacrifice. The walk rule attains $1/3$ for pairs and $2/5$ for triples.\\
+This paper & every finite schedule & all & yes &
+Pair classification on every schedule. Triples with a tree component,
+complete triples for $n\ge5$, bipartite schedules for $k\le\nu$, and
+the ledger threshold $K_k\ge k+1$. Lean-verified.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verification.}
+Every numbered result except Theorems~\ref{thm:hard}, \ref{thm:gnp}
+and~\ref{thm:reg} is verified in Lean~4 with Mathlib.
+Table~\ref{tab:verification} lists the declarations, and
+Section~\ref{sec:verification} gives the repository. Several tree results
+rest on finite certificates, which Lean checks and interprets as
+statements about rules. The one informal extension, in
+Section~\ref{sec:open}, is labelled as such.
+
+\section{Matching the crowning constraints}
+
+Schvartzman, Weinberg, Zlatin and Zuo~\cite{swzz} studied the
+constraints imposed by groups that can make one member the winner.
+On complete schedules the eligible groups consisting of a player and all
+its beaters are the minimal winning groups of Mik\v{s}an\'ik,
+Schvartzman and Soukup~\cite[arXiv Definition~7]{mss}.
+Here a pair can crown the loser of a marked edge at a sourceless
+outcome. We will need both a way to combine the resulting inequalities
+and a way to pay the players just enough to satisfy them. We recall
+the classical fractional matching and cover theorem
+\cite[Theorems~2.1.5--2.1.6]{su}.
+
+\begin{lemma}\label{lem:dual}
+On any finite simple graph the maximum fractional matching weight equals
+the minimum total nonnegative vertex weight covering each edge to at least
+one. Both extrema admit weights in $\{0,1/2,1\}$.
+\end{lemma}
+\begin{proof}
+First consider a bipartite graph with sides $V_1,V_2$. Put
+$\delta=\max_{S\subseteq V_1}(|S|-|N(S)|)$. Adjoin $\delta$ universal
+neighbours on the right. Hall's theorem matches all of $V_1$ in this
+enlarged graph. Deleting the new vertices leaves at least $|V_1|-\delta$
+edges of the matching. For a maximizing $S$, the vertices in
+$V_1\setminus S$ and $N(S)$ cover the original graph at cost $|V_1|-\delta$. Each matching edge needs a different
+cover vertex. This proves K\H{o}nig's theorem.
+
+Now take two copies of the vertex set, joining the left copy of $i$
+to the right copy of $j$ whenever $ij$ is an edge. Average the two
+matching indicators for each original edge and the two cover indicators
+for each original vertex. The resulting matching and cover are feasible
+and have half the common bipartite value. Any fractional matching is
+bounded by any fractional cover by weighting each edge inequality by
+its matching weight and summing.
+\end{proof}
+
+\pagebreak[3]
+\begin{lemma}\label{lem:lower}
+Every pair bound $g$ satisfies $K(G)(1-g)\le1$ on any schedule.
+\end{lemma}
+\begin{proof}
+The claim is trivial for $K=0$. At a sourceless outcome, reversing
+a mark $i\to j$ makes $j$ the unique source. The pair must
+already hold $p_i+p_j\ge1-g$. Multiplying by the matching weights and
+summing charges each player's probability at most once. Maximize
+over matchings and outcomes.
+\end{proof}
+
+On a complete schedule with $n\ge3$, give weight $1/2$ to each edge of
+a directed triangle beating all outsiders. This gives $g\ge1/3$. Thus
+Lemma~\ref{lem:lower} recovers the impossibility of zero gain under full
+consistency in Altman and Kleinberg~\cite[Propositions~13 and~17]{altman}
+and generalizes the sharp lower bound of Schneider, Schvartzman and
+Weinberg~\cite[Theorem~11, arXiv Theorem~3.1]{ssw}.
+
+To build outcomes with prescribed marks we may first ignore sources.
+The next lemma removes them without destroying marks.
+
+\begin{lemma}\label{lem:remove}
+If a sourceless orientation exists, the marks of any orientation survive
+as undirected marks in some sourceless orientation.
+\end{lemma}
+\begin{proof}
+Fix a sourceless reference orientation. At any current source $u$, pick
+an edge entering $u$ in the reference and reverse its present direction
+$u\to v$. The vertex $u$ acquires its first loss. The only possible old
+mark entering $v$ was the reversed edge itself, now marked at $u$.
+All other old marks persist. Each step reduces the number of disagreements
+with the reference, so this process terminates.
+\end{proof}
+
+\section{Reading the packing from the schedule}
+
+The mark of a given edge depends on all the matches of its loser.
+Nevertheless, we can optimize over outcomes using only the schedule.
+
+In this section a \emph{selection} in $S\subseteq V$ consists of
+vertices in $S$ inducing in $G$ only isolates and chordless cycles.
+Each selected vertex must have exactly one loss in the full outcome,
+to a player in $S$. Score one per isolate and half per cycle vertex.
+Even cycles are allowed here.
+
+\begin{lemma}\label{lem:strip}
+For every outcome and every $S$ there are payments in $[0,1]$ supported
+on $S$ covering each mark inside $S$ to at least one, and a selection
+in $S$ whose score equals their sum.
+\end{lemma}
+\begin{proof}
+Consider only marks with both endpoints in $S$. Pick a vertex $x$ with
+no outgoing mark. If it has no incoming mark either, discard it. Otherwise
+write $y\to x$ for its only incoming mark. Pay one to $y$, delete $x,y$
+and recurse. This covers every removed mark. Add $x$ as an isolate to
+the recursive selection. Indeed $x$ lost only to $y$, and every previously
+selected vertex lost only to a vertex of the recursive domain. An edge
+between $x$ and that selection would contradict one of these facts.
+
+If every vertex has an outgoing mark, each has exactly one incoming
+and one outgoing mark by counting. They form directed cycles. Further
+edges among these vertices are impossible since each already has its
+only loss. Select them all and pay half to each.
+\end{proof}
+
+A support is a set of vertices inducing a disjoint union of isolates
+and chordless odd cycles. Its score counts an isolate once and a cycle
+vertex half. Let $J(G)$ be the maximum score and let
+$\defect(G)=\max_I(|I|-|N(I)|)$ over independent sets, including the empty
+set. Here $N(I)$ is the union of open neighbourhoods. A maximizing $I$
+is a \emph{critical independent set}~\cite{zhang,larson}. Zhang showed
+how to find one in polynomial time. We allow any maximizer, regardless
+of its cardinality.
+
+A packing of marks is built from two kinds of pieces. A one-loss player
+whose beater lies outside the piece carries a full unit, and a directed
+odd cycle of one-loss players carries half a unit per player. Each such
+isolate needs a beater of its own, and Hall's condition for these
+beaters can fail by $\defect(G)$.
+
+\begin{theorem}\label{thm:graph}
+If no component of $G$ is a tree, then $K(G)=J(G)-\defect(G)$.
+\end{theorem}
+\begin{proof}
+In an optimal support, Hall's theorem with $\defect(G)$ extra neighbours
+matches all but at most $\defect(G)$ isolates to distinct vertices outside
+the support. Keep the matched isolates and direct the matching edges
+towards them. Orient each cycle consistently. Direct all remaining
+edges at the retained vertices outwards, then complete arbitrarily.
+The unit matching edges and half-weight cycle edges are marks.
+Lemma~\ref{lem:remove} gives $K\ge J-\defect(G)$.
+
+For the reverse bound choose an independent set $X$ attaining $\defect(G)$.
+Write $Y=N(X)$, $Z=V\setminus(X\cup Y)$ and $B=J-|X|$.
+Every support in $Z$ can be enlarged by all of $X$, so its score is
+at most $B$. For an outcome $T$, define
+\[
+ L=\{i\in Z:i\text{ has one loss in }T\},\qquad
+ R=\{i\in L:\text{the beater of }i\text{ lies in }Z\setminus L\}.
+\]
+Pay one to each vertex of $Y$ and zero to $X$. Every mark avoiding
+$Y$ lies inside $Z$. Pay one to each vertex of $R$. Any remaining
+uncovered mark lies in $L\setminus R$, since its head is in $L$ and
+a tail outside $L$ would put the head in $R$.
+
+Apply Lemma~\ref{lem:strip} on $L\setminus R$. Together with the
+payments on $R$ this gives a cover of the marks inside $Z$, supported
+on $L$. Its cost equals the score of the selection augmented by $R$.
+Indeed each added head lost outside $L$, whereas each selected vertex
+lost within $L\setminus R$. This rules out all edges joining the new
+heads to one another or to the selection. Finally replace each even
+cycle by alternate vertices. They become isolates of the same total
+score. The result is a support in $Z$, so the cover there costs at most
+$B$. The total cost is at most $|Y|+B=J-\defect(G)$. Lemma~\ref{lem:dual}
+bounds every fractional matching by this cost.
+\end{proof}
+
+\section{An optimal monotone rule}
+
+Lemma~\ref{lem:lower} gives the lower bound $1-1/K$. For the upper
+bound we pay every player at most $1/K$ at sourceless outcomes while
+giving every marked pair at least $1/K$. A pair then gains at most $1/K$
+between sourceless outcomes, and when it crowns one of its members it
+already held $1/K$. Using one critical independent set at every
+outcome makes the rule monotone.
+
+\begin{theorem}[Monotone optimum]\label{thm:price}
+If every component contains a cycle, then
+\[
+  \gain_2(G)=\mgain_2(G)=1-1/K(G).
+\]
+\end{theorem}
+\begin{proof}
+The lower bound is Lemma~\ref{lem:lower}. We first settle complete
+schedules and show $K\ge2$ on all others, then build the rule.
+
+\paragraph{Complete schedules.}
+On a complete schedule the triangle gives $K\ge3/2$. Schneider,
+Schvartzman and Weinberg~\cite[\S3]{ssw} attain $1/3$ monotonically
+by a random single-elimination bracket. Ding and Weinberg~\cite[Theorem~23]{dw}
+give another optimal pair rule, Randomized Death Match. Our Lean proof
+uses random deletion~\cite{deletion} as the monotone witness.
+Lemma~\ref{lem:lower} now gives $K=3/2$.
+
+\paragraph{Two disjoint marks.}
+Otherwise $K\ge2$. Choose nonadjacent vertices $i,j$ and a sourceless
+outcome. If we can choose distinct beaters for $i,j$, we have two disjoint edges
+with nonadjacent heads. Otherwise their common beater $v$ loses to
+a fourth vertex $w$. If $w$ meets $i$, take the edges $wi,vj$ with
+heads $i,j$. If they do not meet, take $vi$ and an edge entering $w$,
+whose tail differs from $v$ since $w$ beat $v$. In each case give the
+two independent heads just their prescribed losses. The two disjoint
+marks survive by Lemma~\ref{lem:remove}.
+
+\paragraph{The rule.}
+When there are sources, choose uniformly among them. On all other
+outcomes use the \emph{same} critical independent set $X$, its
+neighbourhood $Y$ and the remainder $Z$ from Theorem~\ref{thm:graph}.
+Measure payments in units of $1/K$. Reserve one unit for each member
+of $Y$. This covers all marks touching $Y$ and leaves $B=K-|Y|=J-|X|$
+units for $Z$. Since $X$ is a support, $B\ge0$. At an outcome and
+packing attaining $K$, every bound in the cover argument must be tight.
+In particular $Z$ contains a support scoring $B$, so $B\le |Z|$.
+
+Our first priority in $Z$ is to cover marks, our second to pay as much
+of the budget as possible to the one-loss players. Write $L$ for those
+players in $Z$ and $s=|L|$. Take the mark cover $c$ supported on $L$
+from Theorem~\ref{thm:graph}, of cost $b=\sum_{i\in L}c_i\le B$.
+We can choose $c$ afresh at every outcome. Fill towards the unit caps
+on $L$, sharing any surplus equally among the remaining players of $Z$.
+Explicitly,
+{\tabledisplay
+\[
+ Kp_i=
+ \begin{cases}
+  0 & i\in X,\\
+  1 & i\in Y,\\
+  1 & i\in L,\ s\le B,\\[3pt]
+  c_i+\dfrac{B-b}{s-b}(1-c_i) & i\in L,\ s>B,\\[8pt]
+  \dfrac{\max(0,B-s)}{|Z|-s} & i\in Z\setminus L .
+ \end{cases}
+\]}%
+The last case has a positive denominator whenever used. If $s=|Z|\le B$
+then $s=B$ and there is nothing to distribute outside $L$.
+
+\paragraph{Coverage.}
+If $s\le B$, paying one unit to each player in $L$ costs $s$, leaving
+$B-s\le |Z|-s$ for the others. If $s>B$, the interpolation factor
+lies in $[0,1]$ and the spare capacities $1-c_i$ sum to $s-b$.
+Their increments therefore total exactly $B-b$. In either case
+payments on $L$ dominate $c$, all marks stay covered and the $K$
+units have been distributed with no player receiving more than one.
+
+\paragraph{Monotonicity.}
+Suppose $i$ throws to $j$ and both outcomes are sourceless. Only $i$
+and $j$ change their loss counts. Use primes for the second outcome.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item If $i\in X$ it always gets zero. If $i\in Y$ it always gets one unit.
+\item If $i\in Z\setminus L$, it already has at least two losses and
+stays outside $L'$. The opponent $j$ had at least two losses since
+it still has one after the change. Thus it can join $L$ but cannot
+leave it, giving $s'\ge s$. Up to $s=B$ the share outside $L$ equals
+$1-(|Z|-B)/(|Z|-s)$, a decreasing or constant function. Beyond $B$
+it is zero.
+\item If $i\in L$ it incurs a second loss. For $s\le B$ its old unit
+already meets the cap. For $s>B$ the other $s-1$ members of $L$ could
+absorb at most $s-1$ of the $B$ units. Since only $i$ can leave $L$,
+$s'\ge s-1$, and
+\[
+ Kp_i\ \ge\ \max(0,B+1-s)\ \ge\ \max(0,B-s')
+       =\sum_{v\in Z\setminus L'}Kp'_v\ \ge\ Kp'_i .
+\]
+This comparison works for every choice of the two covers.
+\end{itemize}
+If there are sources after the throw, $i$ has a loss and gets zero.
+If sources disappear altogether, only $i$ could have lost source status,
+so it was the unique old source and already held the whole prize.
+
+\paragraph{Pair gain.}
+A pair changes one result. There are three cases.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item Both outcomes are sourceless. Monotonicity in the two directions
+gives opposite weak signs for the two changes. Neither can exceed $1/K$
+in magnitude, so neither can their sum.
+\item Both outcomes have sources. An outside source either persists or
+never exists. In the former case at most one endpoint can be a source,
+so the pair holds at most half on either side. In the latter case it
+always holds one.
+\item Only one outcome has sources. The pair held the entire prize
+there. The former sole source now has just one loss, to its opponent
+in the pair. This mark guarantees the pair at least $1/K$, so even the
+reverse move gains at most $1-1/K$.
+\end{itemize}
+Since $K\ge2$, the bound $1-1/K$ also dominates $1/K$ and $1/2$.
+\end{proof}
+
+\begin{corollary}\label{cor:delete}
+\textup{(a)} Every incomplete schedule without a tree component has
+pair price at least $1/2$, even for unrestricted rules.
+
+\textup{(b)} Deleting one match from a complete schedule on $n\ge4$
+players raises the optimal pair bound from $1/3$ to $1/2$ in both
+rule classes. On a disjoint union of cycles with $n$ players both
+bounds are $1-2/n$.
+\end{corollary}
+\begin{proof}
+Part \textup{(a)} follows from $K\ge2$ in Theorem~\ref{thm:price}.
+For \textup{(b)}, after deletion every degree is at least two. A support with an
+isolate has at most two vertices, since the isolate misses every other
+vertex of the support. A nonempty support consisting of cycles has at
+most four vertices, since any vertex meets just two others inside it.
+Thus $K\le J\le2$, with equality by the noncomplete case above.
+On a disjoint union of cycles orient each consistently. All edges are
+marked and halves saturate every vertex. The sum of the capacities gives
+$K\le n/2$.
+\end{proof}
+
+\section{When a component is a tree}\label{sec:trees}
+
+A tree has one fewer match than players, so in every outcome some
+player has no loss. If there is just one source, every other player
+has one loss.
+The unique source therefore transfers across any incident edge on
+reversal. A \emph{zero rule} elects a unique source whenever present
+and preserves the joint mass at each edge under reversal. The latter
+condition is exactly zero pair gain, since either direction is allowed.
+
+If a tree component has an outsider, elect the component's unique
+source whenever it has one. Otherwise elect a fixed outsider. A change
+elsewhere leaves the lottery fixed. On a tree edge, positive endpoint
+mass in either outcome requires the winner to be the sole source in
+the tree. In that case the mass transfers across the edge. This proves
+the disconnected case, including isolated vertices.
+
+It remains to study connected trees. We first give two constructions
+that preserve zero gain. They reduce a putative large counterexample
+to a short list of rooted trees. Finally we give explicit lower and upper
+bounds on the three exceptions.
+
+\subsection{Two ways to combine zero rules}
+
+Let $\pi,\rho$ be zero rules on trees $A,B$. Evaluate each rule
+using only the results in its own tree. Each construction below glues
+$A$ and $B$ into a larger tree and produces a zero rule on it.
+
+\paragraph{A bridge.}
+Suppose $A$ and $B$ are disjoint and each has at least two players.
+Join them by an edge $uv$ with $u\in A$, $v\in B$, and write
+$x=\pi_u$, $y=\rho_v$. If $u$ beats $v$, use $\pi$ with probability $y$ and otherwise elect a
+fixed player of $A$ other than $u$. If $v$ beats $u$, use $\rho$ with
+probability $x$ and otherwise elect a fixed player of $B$ other than
+$v$. The bridge endpoints always share $xy$, so reversing the bridge
+preserves their joint mass. On each side an internal reversal preserves
+the mixture coefficient for that side. It remains to check unique
+sources. With $u$ winning, a unique global source must be the sole source of $A$, and
+$v$ must be the sole source of $B$. Thus $y=1$ as required. The other
+direction is symmetric.
+
+\paragraph{A shared vertex.}
+Now identify one vertex from each tree as $w$ and write $x=\pi_w$,
+$y=\rho_w$. Suppose $A$ also has a nonnegative measure $\eta$ depending
+on its outcomes, of total mass $1-x$, paying zero at $w$ and preserving
+each edge sum under reversal. Pay $y\pi+(1-y)\eta$ on $A$ and $x\rho$ on $B$.
+Both formulas give $xy$ at $w$. The total, counting $w$ once, is
+$y+(1-y)(1-x)+x-xy=1$. On each side the coefficients are fixed under
+any internal reversal, proving invariance. If the sole global source
+lies in $A$, it is the sole source there and $B$ has sole source $w$.
+Indeed every source away from $w$ persists, and each side has a source.
+Hence $y=1$. If the sole source lies in $B$, then $x=1$ and $\eta$ vanishes.
+
+\subsection{Reducing to small rooted trees}
+
+Write $[\mathsf{t}_1,\ldots,\mathsf{t}_j]$ for a new root with the
+listed rooted trees as branches. In particular let
+\[
+  \mathsf{v}=[\,],\quad \mathsf{p}_2=[\mathsf{v}],\quad \mathsf{y}=[\mathsf{v},\mathsf{v}],\quad \mathsf{p}_3=[\mathsf{p}_2],\quad
+  \mathsf{s}_3=[\mathsf{v},\mathsf{v},\mathsf{v}],\quad \mathsf{h}=[\mathsf{y}],\quad \mathsf{s}_4=[\mathsf{v},\mathsf{v},\mathsf{v},\mathsf{v}],\quad \mathsf{f}=[\mathsf{v},\mathsf{y}].
+\]
+The four rooted trees $\mathsf{s}_3,[\mathsf{f}],[\mathsf{y},\mathsf{y}],[\mathsf{v},\mathsf{v},\mathsf{y}]$ admit zero rules with
+the extra measure $\eta$. Forgetting $\eta$ gives ordinary rules for
+these same trees. We also use certificates for the edge, the path on
+four vertices, the five-vertex star and the last column of
+Table~\ref{tab:seeds}.
+
+\paragraph{Finite witnesses.}
+Number vertices from zero, with each parent preceding its children.
+A row is indexed by the subset of children beating their parents.
+For a denominator $Q>0$, each row consists of nonnegative integers
+summing to $Q$, with $Q$ at any unique source. Across a toggle of one
+child the sum at that child and its parent must be invariant. A rooted
+witness has a second nonnegative row, zero at the root, of sum $Q$
+minus the root's first entry. Its endpoint sums must also be invariant.
+
+For instance, on $\mathsf{s}_3$ use denominator one and label the leaves $1,2,3$.
+When just $1$ wins the first row elects $1$ and the second pays $2$.
+When $1,2$ win the first row elects $3$ and the second still pays $2$.
+Across this reversal the two endpoint sums on $\{0,2\}$ are respectively
+zero and one in both outcomes.
+
+The electronic supplement (Section~\ref{sec:verification}) contains
+the 17 zero witnesses. Lean checks
+every row and toggle. Dividing by $Q$ and relabelling the tree preserves
+the forced winners and all reversal equalities.
+
+\begin{table}[ht]
+\centering
+\caption{Centroid branch lists after the edge cuts and removal of
+five-vertex branches from order eleven on. The last column records the
+ordinary witnesses used after joins and reuse of rooted rules.
+Theorem~\ref{thm:star} also supplies the star rules at orders five and six.}
+\label{tab:seeds}
+\small
+\begin{tabular}{@{}clcl@{}}
+\toprule
+Order & Available branches & Lists & Ordinary certificates \\
+\midrule
+6 & $\mathsf{v},\mathsf{y}$ & 2 & $[\mathsf{v}^5]$ \\
+7 & $\mathsf{v},\mathsf{p}_2,\mathsf{y},\mathsf{p}_3$ & 11 & $[\mathsf{p}_3,\mathsf{p}_3],[\mathsf{y},\mathsf{p}_3],[\mathsf{p}_2^3],[\mathsf{v},\mathsf{p}_2,\mathsf{p}_3],[\mathsf{v}^2,\mathsf{p}_2^2]$ \\
+8 & $\mathsf{v},\mathsf{y}$ & 3 & $[\mathsf{v}^4,\mathsf{y}]$ \\
+9 & $\mathsf{v},\mathsf{y},\mathsf{s}_3,\mathsf{h}$ & 10 & $[\mathsf{h},\mathsf{h}]$ \\
+10 & $\mathsf{v},\mathsf{y},\mathsf{s}_4,\mathsf{f}$ & 8 & $[\mathsf{v},\mathsf{y},\mathsf{f}]$ \\
+11 & $\mathsf{v},\mathsf{y}$ & 4 & $[\mathsf{v},\mathsf{y}^3]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Computer-assisted]\label{prop:trees}
+Every tree of order at least six admits a zero rule.
+\end{proposition}
+\begin{proof}
+Suppose a smallest counterexample has order $n$. Root it at a vertex
+minimizing the sum of distances. Every branch has size at most $n/2$,
+since moving into a branch of size $s$ changes the sum by $n-2s$.
+Call the part below any edge its fringe, including the child endpoint.
+Cutting that edge is impossible if both resulting orders belong to
+$\{2,4\}\cup\{6,7,\ldots\}$, by minimality and the bridge construction.
+Indeed the trees of order two and four, the edge, $P_4$ and the three-leaf
+star $\mathsf{s}_3$, have zero rules.
+
+\paragraph{Fringes.}
+Thus every fringe has at most five vertices. A two-vertex fringe is
+excluded unless $n=7$, and a four-vertex fringe unless $n=9$. At
+$n=7$ the branches have size at most three, allowing $\mathsf{v},\mathsf{p}_2,\mathsf{y},\mathsf{p}_3$.
+Otherwise a three-vertex fringe must be $\mathsf{y}$. A four-vertex fringe can
+then only be $\mathsf{s}_3$ or $\mathsf{h}$. When a five-vertex fringe is possible we have
+$n\ge10$, so its children have size one or three. It is $\mathsf{s}_4$ or $\mathsf{f}$.
+From $n=11$ on, cut off $\mathsf{s}_4$ by a bridge, or remove an $\mathsf{f}$ branch by
+joining $[\mathsf{f}]$ at the root. Both leave at least six players.
+
+\paragraph{Order at least twelve.}
+For $n\ge12$ only $\mathsf{v},\mathsf{y}$ remain. Three $\mathsf{v}$ branches allow the join
+with $\mathsf{s}_3$, and two $\mathsf{y}$ branches allow the join with $[\mathsf{y},\mathsf{y}]$. Each
+leaves at least six vertices. Without either pattern there are at most
+$1+2+3=6$ vertices.
+
+\paragraph{Orders six to eleven.}
+For $6\le n\le11$ enumerate the multisets in Table~\ref{tab:seeds}
+whose branch orders sum to $n-1$. Exponents denote repetition.
+Three leaves allow the join with $\mathsf{s}_3$ at orders seven and nine through
+eleven. At order eight the same join on $[\mathsf{v}^7]$ leaves $\mathsf{s}_4$.
+The join with $[\mathsf{y},\mathsf{y}]$ handles $[\mathsf{v},\mathsf{y},\mathsf{y}]$ and $[\mathsf{y}^3]$, and the join
+with $[\mathsf{v},\mathsf{v},\mathsf{y}]$ handles $[\mathsf{v}^2,\mathsf{y}^2]$. On $[\mathsf{s}_3,\mathsf{s}_3]$ and $[\mathsf{s}_3,\mathsf{h}]$ cut off
+one four-vertex branch leaving a five-vertex star. Finally, in
+$[\mathsf{v},\mathsf{y},\mathsf{x}]$ with $\mathsf{x}=\mathsf{p}_2,\mathsf{s}_3,\mathsf{h},\mathsf{s}_4$, move the root into $\mathsf{x}$. The old root
+now heads an $\mathsf{f}$ branch, so the join with $[\mathsf{f}]$ leaves $\mathsf{x}$.
+The lists $[\mathsf{v}^2,\mathsf{y}]$ and $[\mathsf{y},\mathsf{y}]$ already have rooted rules. This leaves
+exactly the ordinary witnesses listed in the last column.
+\end{proof}
+
+\subsection{The three positive prices}\label{sec:positive}
+
+At orders one through five the same centroid description leaves only
+$P_3,P_5,F_5$ besides the singleton and the zero cases above. In
+particular at order five the branch lists are $[\mathsf{p}_2,\mathsf{p}_2]$, $[\mathsf{v},\mathsf{v},\mathsf{p}_2]$
+and $\mathsf{s}_4$. On $P_3$, when both leaves beat the centre, either leaf can
+throw its match to make the other leaf the unique source. Reversing
+these changes bounds each incident pair's mass by the gain allowance.
+The two masses sum to at least one.
+
+Here are short lower certificates for the other two cases. Use vertices
+$0,\ldots,4$ and root both five-player trees at $0$, labelled as in
+Figure~\ref{fig:trees}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  pl/.style={circle,draw,inner sep=0pt,minimum size=15pt}]
+\begin{scope}
+\node[pl] (a1) at (0,0) {$1$};
+\node[pl] (a0) at (1,0) {$0$};
+\node[pl] (a2) at (2,0) {$2$};
+\draw (a1)--(a0)--(a2);
+\node at (1,-1.3) {$P_3$};
+\node at (1,-1.9) {$\gain_2=\mgain_2=1/2$};
+\end{scope}
+\begin{scope}[xshift=3.5cm]
+\node[pl] (b2) at (0,0) {$2$};
+\node[pl] (b0) at (1,0) {$0$};
+\node[pl] (b1) at (2,0) {$1$};
+\node[pl] (b3) at (3,0) {$3$};
+\node[pl] (b4) at (4,0) {$4$};
+\draw (b2)--(b0)--(b1)--(b3)--(b4);
+\node at (2,-1.3) {$P_5$};
+\node at (2,-1.9) {$\gain_2=\mgain_2=1/6$};
+\end{scope}
+\begin{scope}[xshift=9.5cm]
+\node[pl] (c2) at (0,0) {$2$};
+\node[pl] (c0) at (1,0) {$0$};
+\node[pl] (c1) at (2,0) {$1$};
+\node[pl] (c4) at (3,0) {$4$};
+\node[pl] (c3) at (1,-0.9) {$3$};
+\draw (c2)--(c0)--(c1)--(c4);
+\draw (c0)--(c3);
+\node at (1.5,-1.3) {$F_5$};
+\node at (1.5,-1.9) {$\gain_2=1/13$, $\mgain_2=1/8$};
+\end{scope}
+\end{tikzpicture}
+\caption{The three trees with positive unrestricted pair price, with
+the labels used in the certificates. The unrestricted prices are proved
+in Section~\ref{sec:positive}, the monotone prices in Theorem~\ref{thm:star} for $P_3$, the star
+with two leaves, and in Proposition~\ref{prop:mono} for $P_5$ and $F_5$.}
+\label{fig:trees}
+\end{figure}
+
+The parents of $1,2,3,4$ are $(0,0,1,3)$ for $P_5$ and $(0,0,0,1)$ for
+$F_5$. Write $W$ for the set of children beating their parent, omitting
+braces. Let $\gamma(W,j)$ denote the gain
+of child $j$ and its parent on reversing their match at $W$.
+For $P_5$ sum the six gains
+\[
+ \gamma(1,2)+\gamma(1,4)+\gamma(2,1)+\gamma(124,2)+\gamma(124,4)+\gamma(134,3).
+\]
+For $F_5$ sum thirteen gains with the indicated multiplicities,
+\begin{align*}
+ &2\gamma(2,3)+\gamma(2,4)+2\gamma(3,2)+\gamma(3,4)+\gamma(4,2)+\gamma(4,3)\\
+ &\qquad{}+\gamma(14,1)+\gamma(234,2)+\gamma(234,3)+2\gamma(234,4).
+\end{align*}
+At each outcome take the smallest coefficient of any player in the
+sum, using the unique source's coefficient when forced. This bounds
+the contribution from below by normalization. For $P_5$ the nonzero
+bounds at $12,14,124$ are $1,1,-1$. For $F_5$ those at
+$23,4,24,34,234$ are $2,-1,1,1,-2$. Both sums are at least one.
+
+For the reverse bounds on $P_3$ split equally between the two unbeaten
+leaves in the only unforced outcome. Table~\ref{tab:five} gives the
+lotteries on $P_5$ and $F_5$. Across any toggle, the endpoint sums
+change by at most one in the first column and two in the second.
+For instance on $F_5$ the change $234\to23$ reverses child $4$
+against $1$, taking the endpoint sum from $20$ to $22$.
+These are the required upper bounds. This proves Theorem~\ref{thm:main}.
+
+\begin{table}[!ht]
+\centering
+\caption{Five-player lottery numerators in vertex order $0,\ldots,4$, including forced outcomes.}
+\label{tab:five}
+\small
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$W$ & $P_5$ both, $/6$ & $F_5$ unrestricted, $/26$ & $F_5$ monotone, $/8$ \\
+\midrule
+$\varnothing$ & $(6,0,0,0,0)$ & $(26,0,0,0,0)$ & $(8,0,0,0,0)$\\
+$1$ & $(0,6,0,0,0)$ & $(0,26,0,0,0)$ & $(0,8,0,0,0)$\\
+$2$ & $(0,0,6,0,0)$ & $(0,0,26,0,0)$ & $(0,0,8,0,0)$\\
+$12$ & $(0,1,1,4,0)$ & $(0,0,1,25,0)$ & $(0,1,0,0,7)$\\
+$3$ & $(1,0,4,0,1)$ & $(0,0,0,26,0)$ & $(0,0,0,8,0)$\\
+$13$ & $(0,0,0,6,0)$ & $(0,0,25,1,0)$ & $(0,1,6,0,1)$\\
+$23$ & $(0,0,6,0,0)$ & $(0,22,2,2,0)$ & $(0,1,1,1,5)$\\
+$123$ & $(0,0,0,6,0)$ & $(20,0,3,3,0)$ & $(0,1,7,0,0)$\\
+$4$ & $(6,0,0,0,0)$ & $(2,0,12,12,0)$ & $(1,0,5,2,0)$\\
+$14$ & $(4,1,0,0,1)$ & $(0,0,0,0,26)$ & $(0,0,0,0,8)$\\
+$24$ & $(0,0,6,0,0)$ & $(0,0,16,8,2)$ & $(0,0,7,0,1)$\\
+$124$ & $(0,0,3,0,3)$ & $(0,0,0,26,0)$ & $(0,0,0,0,8)$\\
+$34$ & $(0,0,5,0,1)$ & $(0,0,8,16,2)$ & $(0,0,3,4,1)$\\
+$134$ & $(0,0,0,0,6)$ & $(0,0,26,0,0)$ & $(0,0,5,0,3)$\\
+$234$ & $(0,0,6,0,0)$ & $(6,20,0,0,0)$ & $(0,0,3,0,5)$\\
+$1234$ & $(0,0,0,0,6)$ & $(24,0,1,1,0)$ & $(0,1,6,1,0)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\FloatBarrier
+\section{Monotonicity and ties}
+\subsection{Stars}
+
+
+
+On a star, every outcome in which two or more leaves beat the centre
+has several sources. An unrestricted rule can pay the losing leaves
+there and keep every edge sum fixed. A monotone rule cannot. Once the
+centre has lost it receives nothing, and an alternating sum over
+outcomes then bounds the gain from below.
+
+\begin{theorem}\label{thm:star}
+On a star with $m\ge2$ leaves the monotone pair price is
+$(m-1)/(m\,2^{m-2})$. For $m\ge3$ the unrestricted optimum is zero.
+\end{theorem}
+\begin{proof}
+Index outcomes by the set $W$ of winning leaves and put $t=|W|$.
+When $t=0$ the centre wins outright and when $t=1$ the winning leaf
+does. For $m\ge3$ and $t\ge2$ give each losing leaf $1/(m-2)$, the
+centre $(t-2)/(m-2)$ and each winning leaf zero. The centre and
+the changing leaf keep their joint mass. At the step from one to
+two winning leaves it stays zero.
+
+Now impose monotonicity. The centre receives zero for $t\ge1$, first
+by the unique-source requirement and then by losing further matches.
+For a leaf $i\notin W$ write $e_i(W)=p_i(W\cup\{i\})-p_i(W)$.
+For any pair bound $g$ we have $e_i(\varnothing)=1$ and
+$0\le e_i(W)\le g$ for $W\ne\varnothing$. Pair the terms with and without $i$ to get
+\[
+ -1=\sum_W(-1)^{|W|}\sum_i p_i(W)
+    =-\sum_i\sum_{W\not\ni i}(-1)^{|W|}e_i(W)
+    \le -m+m2^{m-2}g.
+\]
+Here $i$ ranges only over leaves. Their total is zero for the empty
+set and one otherwise. Exactly half the subsets of the other leaves
+have odd size, giving the inequality.
+
+For equality put $g=(m-1)/(m2^{m-2})$ and $\chi_j=\mathbf1_{\{j\text{ odd}\}}$.
+Define
+\[
+ R_t=\frac{m-1}{m}-g\sum_{j<t}\binom{m-1}{j}\chi_j\quad(0\le t\le m),\qquad
+ \ell_t=\frac1m+\frac{(-1)^t R_t}{\binom{m-1}{t}}\quad(0\le t<m).
+\]
+For $t>0$ give each losing leaf $\ell_t$ and each winner
+$w_t=\ell_{t-1}+g\chi_{t-1}$. Here $\ell_0=1$ is only a boundary value,
+so $w_1=1$. The odd binomial sum gives $R_m=0$. Substitution using
+$t\binom{m-1}{t}=(m-t)\binom{m-1}{t-1}$ now gives
+$tw_t+(m-t)\ell_t=1$ for $1\le t<m$ and $mw_m=1$.
+For $1\le t<m-1$ the denominator in the correction is at least $m-1$
+and $0\le R_t\le(m-1)/m$. At $t=m-1$ the correction has magnitude
+at most $g\le1/m$. All payments are therefore nonnegative. Each new
+leaf win after the first raises that leaf's payment by zero or $g$,
+and the first win merely transfers the entire prize from the centre.
+\end{proof}
+
+\subsection{More monotone rules on trees}
+
+The bridge construction of Section~\ref{sec:trees} preserves
+monotonicity, which settles trees with a perfect matching. The monotone
+columns of Table~\ref{tab:five} settle the two five-player exceptions.
+
+\begin{proposition}\label{prop:mono}
+The monotone pair prices of $P_5$ and $F_5$ are $1/6$ and $1/8$.
+Every tree with a perfect matching has monotone pair price zero.
+The converse fails on the tree with centre $0$, pendant leaves $1,2,3$
+and arm $0$--$4$--$5$--$6$.
+\end{proposition}
+\begin{proof}
+Across each toggle in the first and last columns of Table~\ref{tab:five}
+the thrower's payment never increases and the endpoint sum changes by
+at most one numerator unit. The path's lower bound already holds without
+monotonicity. For the fork let $\theta(W,j)$ be the change in the thrower's
+own payment, so $\theta(W,j)\le0$. Sum
+\begin{align*}
+ &\gamma(2,3)+\gamma(2,4)+\gamma(3,2)+\gamma(3,4)+\gamma(4,2)+\gamma(4,3)\\
+ &\qquad{}+\gamma(14,1)+\gamma(234,4)+\theta(234,2)+\theta(234,3).
+\end{align*}
+As in Section~\ref{sec:trees}, the nonzero row minima, respecting
+forced winners, are $1,-1,1,1,-1$ at $23,4,24,34,234$. Hence $8g\ge1$.
+
+Now cut a tree along any edge outside a perfect matching. The matching
+restricts to a perfect matching on either side, so both sides have at
+least two vertices. Use induction, starting with the forced winner of
+a matched edge. The bridge rule of Section~\ref{sec:trees} preserves
+monotonicity. For an internal throw on the active side the probability
+of using the local rule is fixed and the fallback is unchanged. The
+inactive side receives zero. A throw across the bridge leaves the
+thrower on the inactive side.
+
+The seven-player tree has odd order and hence no perfect matching.
+For its zero rule the electronic supplement gives the 64 rows of denominator six.
+The computer-assisted check is that of Section~\ref{sec:trees} with one
+additional comparison on each toggle. The endpoint that won before
+the toggle receives no more afterwards.
+\end{proof}
+
+\subsection{Requiring an unbeaten winner}
+
+Consider the stronger axiom of \emph{source support}. Whenever at least
+one source exists, all probability must go to sources. In particular
+the unique-source requirement still holds.
+
+Source support removes the freedom to elect a beaten player at a tie.
+If all $r$ tree components have order at least three, they force a gain
+of $1/(2r)$, and choosing a tree uniformly attains it.
+
+\begin{theorem}[Source support]\label{thm:supported}
+Let $r$ be the number of tree components. Under source support the
+unrestricted and monotone pair prices coincide. They equal $1-1/K$
+if $r=0$, zero if some tree component has at most two vertices,
+and $1/(2r)$ otherwise.
+\end{theorem}
+\begin{proof}
+For $r=0$ the rule of Theorem~\ref{thm:price} already satisfies source
+support. A singleton or edge component always has exactly one local
+source. Electing it costs zero, since a change of winner transfers the
+entire prize across the reversed edge. A thrower cannot benefit.
+
+Now suppose all $r\ge1$ trees have order at least three. Choose one
+tree uniformly and draw uniformly among its sources. A player throwing
+a match ends beaten and hence cannot gain. A reversal affects only
+the draw in its own tree. There, if a source outside the pair persists,
+at most one endpoint is a source and the pair holds at most half.
+Otherwise it holds one on both sides. Thus the gain is at most $1/(2r)$.
+
+For the converse, orient all other components without sources. In each
+tree take a path $u,v,w$, orient away from $v$ and reverse the two path
+edges. Exactly $u,w$ are sources in this tree. Of the $2r$ sources one
+holds at least $1/(2r)$. Have it throw to the middle player of its path.
+Both endpoints are now beaten, and the other path endpoint is still a
+source. The pair holds zero, so the reverse change proves the bound.
+\end{proof}
+
+For example, with at least three leaves the star has unrestricted price
+zero by Theorem~\ref{thm:star}. When exactly two leaves win, that rule
+elects a losing leaf. Source support raises the price to $1/2$.
+
+\section{Sparse sets, degree and complexity}
+
+For a nonnegative integer $q$ write $s_q$ for the largest cardinality
+of a set $S$ inducing at most $q|S|$ edges. Write $a$ for the independence
+number.
+
+Theorem~\ref{thm:graph} turns bounds on $K$ into statements about
+induced subgraphs.
+
+\begin{proposition}\label{prop:sparse}
+On the domain of Theorem~\ref{thm:graph},
+\[
+  a-\defect(G)\le K\le \min\{s_1,n/2,3a/2-\defect(G)\}.
+\]
+If at most $\Delta$ matches per player are missing, $s_1\le\Delta+3$.
+For bipartite graphs $K$ is the ordinary matching number. For
+$d$-regular graphs with $d\ge2$, $K=J\ge n/(d+1)$.
+\end{proposition}
+\begin{proof}
+The one-loss players meet all marks. Every internal edge consumes
+one of their losses. The matching capacity bound gives $K\le n/2$.
+Independent sets are supports, and keeping alternate vertices on each
+odd cycle of length $2j+1$ contributes $j$ independent vertices for
+$j+1/2$ points. This gives $a\le J\le 3a/2$. A set of $s$ players
+induces at least $s(s-1-\Delta)/2$ edges, giving the missing-match estimate.
+
+A bipartite matching can be directed towards one side, giving independent
+heads. Give them just those losses and apply Lemma~\ref{lem:remove}.
+A minimum vertex cover of the schedule bounds every marked packing by
+the same value, by K\H{o}nig's theorem. In the regular case summing
+degrees rules out a tree component. Counting edges out of an independent
+set gives $d|I|\le d|N(I)|$, so $\defect(G)=0$. The closed neighbourhoods
+of a maximal independent set cover the field.
+\end{proof}
+
+The reduction below works on regular schedules, where $K=J$ by
+Proposition~\ref{prop:sparse}. Doubling each vertex of a cubic graph
+turns optimal supports into doubled independent sets.
+
+\begin{theorem}[Paper proof]\label{thm:hard}
+Even for $6$-regular schedules, computing $K$ is NP-hard and
+maximizing the weight of a fractional matching of marks over sourceless outcomes
+with edge weights in $\{0,1/2,1\}$ is APX-hard.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:dual} the stated optimization problem has value $K$.
+Use twice the weight as its integer objective. We reduce from maximum
+independent set in graphs of maximum degree three~\cite{ak}.
+
+First make the input cubic if necessary. For each missing incidence,
+take a fresh complete graph on four vertices, subdivide one edge and connect the new vertex to the
+deficient vertex. Each gadget contributes at most two independent
+vertices and the two ends of its subdivided edge always work. With $t$
+gadgets the independence number increases by exactly $2t$, and restriction
+to the input cannot increase the additive optimality gap. This is an
+L-reduction since an input on $n_0$ vertices has independence number at
+least $n_0/4$ by greedy selection, and $t\le3n_0$. Call the cubic graph
+$G_0$.
+Replace each vertex of $G_0$ with two nonadjacent twins, replacing
+each edge with a complete bipartite graph between the twin pairs.
+The resulting $G$ is $6$-regular. We claim $J(G)=2a(G_0)$.
+Doubling a maximum independent set gives one inequality.
+In a support, an odd cycle cannot contain both twins of a vertex.
+Indeed, distinct vertices with equal open neighbourhoods on a cycle
+would force a four-cycle. On each cycle of length $2j+1$, take
+$j$ independent vertices and both copies of their originals. They
+supply $2j\ge j+1/2$ vertices. Include both twins of every original
+represented among the isolates. No original on a cycle can also be
+represented in another component since its twin sees both cycle
+neighbours. The result is independent, as adding twins cannot introduce
+an edge. Its size is at most $2a(G_0)$. Proposition~\ref{prop:sparse}
+now gives $K(G)=J(G)=2a(G_0)$, proving exact hardness.
+
+To see approximation preservation, take \emph{any} feasible outcome and
+matching of weight $w$. Apply the upper-bound construction of
+Theorem~\ref{thm:graph} with $X=\varnothing$, a critical set by regularity.
+It produces a support scoring at least $w$, by weak duality. Leaf
+stripping, cycle traversal and alternating selection all take polynomial
+time. The preceding twin construction yields an independent set of
+$G_0$ of size $s\ge w/2$ by keeping one original per pair. Thus the
+integer optimum is $4a(G_0)$ and
+\[
+  a(G_0)-s\le \tfrac14\bigl(4a(G_0)-2w\bigr).
+\]
+These are the two L-reduction inequalities, with constants $4$ and
+$1/4$ for the step from cubic graphs.
+\end{proof}
+
+\section{When the crowning constraints suffice}\label{sec:ledger}
+
+For each player $i$ let $C_i(T)$ consist of $i$ and all its beaters.
+At a sourceless outcome this is the smallest group able to crown $i$,
+by reversing those losses. Keep the sets with $|C_i(T)|\le k$. These
+extend the minimal winning groups of Mik\v{s}an\'ik, Schvartzman and
+Soukup~\cite[arXiv Definition~7]{mss} to incomplete schedules. Call
+this family the ledger at $T$.
+Write $K_k$ for the largest fractional packing weight of such a family
+over sourceless outcomes, with value zero if there are none. A packing
+has nonnegative weights on sets, totalling at most one at each player.
+
+Each ledger set must already hold $1-g$, which gives the lower bound
+below. Conversely, if $K_k\ge k+1$, a coalition holds at most
+$k/K_k\le1-1/K_k$ at a sourceless outcome of a rule built from covers,
+and this slack absorbs every change.
+
+\begin{theorem}\label{thm:ledger}
+Every attainable gain bound $g$ satisfies $K_k(1-g)\le1$.
+For every $k$ with $K_k\ge k+1$,
+$\gain_k=1-1/K_k$.
+\end{theorem}
+\begin{proof}
+Each eligible set already holds at least $1-g$ by crowning.
+Sum against a maximum packing. Conversely, finite linear programming
+duality gives a cover of cost at most $K_k$ at each sourceless outcome.
+Cap its entries at one, preserving every unit demand, then fill to $K_k$
+units without exceeding the caps. This is possible since paying everyone
+one covers all sets, so $K_k\le n$. Divide by $K_k$. In the presence of
+sources split uniformly among them.
+
+If the new outcome is sourceless, the coalition holds at most
+$k/K_k\le1-1/K_k$. If an outside source exists, outsiders receive at
+least $1/(k+1)\ge1/K_k$ between them. Otherwise all new sources are
+inside. Every old source was inside too, since outside records are
+fixed. If the old outcome was sourceless, any new source and its old
+beaters form an eligible set inside the coalition. Either way the old
+mass is at least $1/K_k$.
+\end{proof}
+
+The lower bound generalizes Schneider, Schvartzman and
+Weinberg~\cite[Theorem~12, arXiv Theorem~3.2]{ssw}. On a complete schedule
+with $k\ge2$ and $n\ge2k-1$, let a regular tournament on $2k-1$ players
+beat all outsiders.
+Each of these players belongs to exactly $k$ of their $2k-1$ sets $C_i$.
+Weighting each of these sets by $1/k$ gives $K_k\ge(2k-1)/k$ and hence
+$g\ge(k-1)/(2k-1)$.
+
+For $k=2$ the ledger consists of the marks, so $K_2=K$. The general
+theorem applies from $K=3$. Theorem~\ref{thm:price} covers every
+schedule without a tree component and gives monotonicity as well.
+
+\paragraph{Complete schedules.}
+The $2/3$ guarantee for every coalition size in Schvartzman et
+al.~\cite{swzz} implies $K_k\le3$ by Theorem~\ref{thm:ledger}.
+Its sufficiency threshold is therefore never met here for $k\ge3$.
+Dinev and Weinberg~\cite{dinev} obtain a sharp triple bound of $31/60$
+for Randomized Death Match. Mik\v{s}an\'ik, Schvartzman and
+Soukup~\cite[arXiv Theorem~2]{mss} achieve $1/2$ with SignificantOnly
+for $n\ge6$. Yorke~\cite[Theorem~1.2]{yorke} obtained the exact
+values $1/3$ for $n=3,4$ and $2/5$ for $5\le n\le8$.
+At $n=3,4$ the triangle and Theorem~\ref{thm:ledger} therefore give
+$K_3=3/2$. At $n=1,2$ there is no sourceless outcome and $K_3=0$.
+The walk rule now gives the comparison for all larger fields.
+
+\begin{corollary}\label{cor:complete}
+On a complete schedule with $n\ge5$,
+$K_3=5/3$ and $\gain_3=\mgain_3=2/5=1-1/K_3$.
+\end{corollary}
+\begin{proof}
+The regular five of Schneider, Schvartzman and Weinberg~\cite{ssw}
+gives $K_3\ge5/3$ and the lower bound $2/5$. The monotone walk rule
+of~\cite[Theorem~2]{deletion} gives the matching upper bound, including
+coalitions with inactive members. Applying Theorem~\ref{thm:ledger} to
+that rule gives $(3/5)K_3\le1$.
+\end{proof}
+
+\paragraph{Bipartite schedules.}
+A cover of the entire schedule lets us use the same lottery at every
+sourceless outcome. This gives monotonicity and saves a unit in the
+sufficient threshold.
+
+\begin{theorem}\label{thm:bipledger}
+Let $G$ be bipartite with no tree component and let $\nu$ be its
+matching number. For all $k\ge2$ we have $K_k=\nu$. For
+$2\le k\le\nu$ both prices equal $1-1/\nu$.
+\end{theorem}
+\begin{proof}
+Take a vertex cover $D$ of size $\nu$ by K\H{o}nig's theorem.
+Every ledger set at a sourceless outcome contains an edge, hence meets
+$D$. This gives $K_k\le\nu$. All marked pairs remain eligible, so
+$K_k\ge K_2=K=\nu$ by Proposition~\ref{prop:sparse}.
+
+Now let $k\le\nu$. Choose uniformly from $D$ in every sourceless
+outcome and uniformly from the sources otherwise. A thrower ends beaten.
+It receives zero if sources remain or appear, and when the last source
+disappears the thrower previously held the whole prize. Between
+sourceless outcomes nothing changes. Thus the rule is monotone.
+
+Consider a coalition that changes at least one result. If an outside
+source exists it persists. At least one insider loses a changed match
+in the new outcome, so at most $k-1$ insiders can be sources. Outsiders
+keep at least $1/k\ge1/\nu$ of the prize. With no outside source the
+coalition already held the whole prize if the old outcome had sources.
+Otherwise both ends of a changed match are inside, one of them in $D$.
+The coalition therefore held at least $1/\nu$ before the change.
+This proves the upper bound in every case. Theorem~\ref{thm:ledger}
+gives the lower bound.
+\end{proof}
+
+In particular matching number three gives triple price $2/3$ in both
+classes. At matching number two the ledger prediction can fail.
+
+\paragraph{A strict gap.}
+
+Schvartzman, Weinberg, Zlatin and Zuo~\cite[\S1.1]{swzz} observed that
+the crowning constraints alone do not suffice in general. For triples
+below the threshold $K_3=4$ even a schedule with every edge on a cycle
+can have a strict gap.
+
+When all three leaves of $K_{2,3}$ beat both hubs, a hub and two
+leaves can make the third leaf the unique source. These changes cost
+more than the ledger predicts.
+
+\begin{theorem}\label{thm:gap}
+On the complete bipartite schedule $K_{2,3}$, the ledger has $K_3=2$.
+The unrestricted price is $6/11>1/2$, strictly above the ledger
+prediction, and the monotone price is $2/3$.
+\end{theorem}
+\begin{proof}
+Call the two vertices on the smaller side hubs and the three on the
+larger side leaves. The two hubs cover every ledger. When each hub loses just to a different
+leaf, two disjoint marked edges attain the bound.
+
+Let $T$ have all three leaves beating both hubs. Write $h$ for the joint
+hub mass and $g$ for the gain bound. One hub with any two leaves can give
+the prize to the omitted leaf by beating both insiders. Running the
+changes backwards bounds each of these six initial coalition masses by
+$g$. The sum is $3h+4(1-h)=4-h$. Under monotonicity $h=0$, since
+either hub can improve two results and still receive zero. This gives
+$g\ge2/3$ in that case.
+
+Now let one hub beat just leaf $\ell$. At this neighbour of $T$ write $M$
+for the joint mass of both hubs and $\ell$. Either remaining leaf with any
+two of these three players can give the prize to the other unbeaten leaf
+by losing to a hub in the group. Again use the reverse changes.
+Summing gives $4M+3(1-M)=3+M\le6g$. Reversing
+back with the two hubs and $\ell$ gives $h+p_\ell(T)\le M+g\le7g-3$.
+Sum over $\ell$ to obtain $2h+1\le21g-9$. Together the bounds give
+$11g\ge6$.
+
+Table~\ref{tab:small} gives both optimal lotteries. The two sets list
+the leaves beating each hub, suppressing braces. Extend by permuting
+hubs and leaves and electing any unique source. For a change involving
+at most three players, check the gain of the endpoints of the changed
+matches, adding each possible third player when there are only two
+endpoints. The Lean proofs verify the bounds $6/11$ and $2/3$ and
+monotonicity of the last column.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Optimal lotteries on $K_{2,3}$ outside the forced outcomes.
+Entries give numerators for the two hubs followed by leaves 1, 2 and 3.}
+\label{tab:small}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+First set & Second set & Unrestricted, /22 & Monotone, /6 \\
+\midrule
+$\varnothing$ & $\varnothing$ & $(11,11,0,0,0)$ & $(3,3,0,0,0)$ \\
+$2$ & $1$ & $(11,11,0,0,0)$ & $(3,3,0,0,0)$ \\
+$23$ & $1$ & $(6,8,4,2,2)$ & $(0,0,2,2,2)$ \\
+$12$ & $12$ & $(2,2,8,8,2)$ & $(0,0,3,3,0)$ \\
+$123$ & $12$ & $(2,2,8,8,2)$ & $(0,0,2,2,2)$ \\
+$123$ & $123$ & $(8,8,2,2,2)$ & $(0,0,2,2,2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Triples with a tree component}
+
+The cost of allowing a third player depends on the size of the entire
+field, even if the third player plays no match against the other two.
+The lower bound lets such a player share in a gain. The matching rule
+pays sources and single losers in proportions tuned to $n$.
+
+\begin{theorem}\label{thm:tree}
+Suppose some component is a tree. The two triple prices coincide.
+If there are several tree components, or one of order at most two,
+both prices are zero for every coalition size. Otherwise there is exactly
+one tree component, of order at least three. Count all players,
+including those on cyclic components. Then
+{\tabledisplay
+\[
+  \gain_3=\mgain_3=
+  \begin{cases}
+  (n-3)/(3n-11) & n\ge5,\\
+  2/3 & n\le4\text{ and three players in the tree can be unbeaten together},\\
+  1/2 & \text{otherwise}.
+  \end{cases}
+\]}%
+\end{theorem}
+\begin{proof}
+With two trees there is always more than one source. A fixed lottery
+suffices. For a singleton or edge component elect its sole source.
+Changing the winner requires the coalition to contain both endpoints,
+so this rule costs zero for every coalition size. Both rules are monotone.
+From now on exactly one component is a tree, of order at least three.
+
+\paragraph{At most four players.}
+The remaining possibilities are $P_3,P_4$ and the three-leaf star.
+Write $\tau$ for the largest possible number of unbeaten players in the
+tree. This is two on either path and three on the star, by orienting
+outwards from an independent set of that size. Everyone except a fixed
+source $i$ can collude. They can move from the outcome oriented away
+from $i$ to the given one, since all results incident to $i$ agree.
+Their initial mass is zero. Thus $i$ must receive at least $1-g$ in
+the given outcome, forcing $g\ge1-1/\tau$ when $\tau$ sources coexist.
+
+Uniform choice among the tree's sources is monotone and attains this
+bound. If there is a source outside the coalition it persists and holds
+at least $1/\tau$ after the change. Otherwise the coalition already has one.
+
+\paragraph{Lower bound for $n\ge5$.}
+Take a path $u,v,w$ in the tree and orient the tree away from $v$.
+Orient all other components without sources. Reverse both path edges,
+making $u$ and $w$ the only sources, and write $q=p_u+p_v+p_w$.
+If the gain bound is $g$, then $q\ge1-g$ by restoring both results.
+For each $j$ off the path, restoring just $uv$ makes $w$ the unique
+source. The coalition $\{u,v,j\}$ then holds zero. Its \emph{reverse}
+deviation gives $p_u+p_v+p_j\le g$, even though $j$ changes no match.
+Likewise $p_w+p_v+p_j\le g$. Add and average over $j$ to obtain
+\[
+  2g\ge q+p_v+\frac{2(1-q)}{n-3}\ge 1-g+\frac{2g}{n-3},
+\]
+where the coefficient of $q$ in the middle expression is
+$1-2/(n-3)\ge0$. Rearranging gives $(3n-11)g\ge n-3$.
+
+\paragraph{The rule for $n\ge5$.}
+Record actual losses in the tree and one virtual loss per player
+elsewhere. The records $\ell_i$ sum to $n-1$ because the tree has one
+fewer edge than vertices. In this proof call a player a source if
+$\ell_i=0$, low if $\ell_i\le1$, and high if $\ell_i\ge2$. With $s$ sources,
+\[
+   \sum_{i:\,\ell_i\ge2}(\ell_i-1)=s-1.
+\]
+Indeed, subtract one at every vertex and separate the negative terms.
+In particular there is a tree source, so a globally unique source must
+be the sole tree source.
+
+Use $D=3n-11$ units, with gain allowance $A=n-3$ and $x=n-4$.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item If $s=1$ elect the sole source. Everyone else has record one.
+\item If $s=2$ there is exactly one high player, with two losses.
+Pay that player zero, each source $x$ and each remaining player one.
+This spends $2x+n-3=D$.
+\item If $s\ge3$ split $D$ uniformly among low players, including sources.
+\end{itemize}
+
+\paragraph{Monotonicity.}
+A match outside the tree changes no records. In the tree a thrower
+with a previous loss becomes high and gets zero. A thrower who was a
+source remains low and ceases to be a source. Its opponent loses one
+recorded loss, so the low count cannot fall. Also $s$ stays fixed or
+falls by one. If both source counts are at least three the uniform
+share therefore cannot increase. From three to two, the former source
+now gets one unit, and previously got at least $D/(n-1)\ge1$ since
+some player was high. Starting from two it goes from $x\ge1$ to at
+most one unit. Starting from one it held the whole prize.
+
+\paragraph{What a coalition can change.}
+Ignore moves preserving all records. Every remaining move reverses a
+tree edge and has $k=2$ or $3$ insiders. Outsider records stay fixed.
+Each changed tree edge transfers one loss between insiders, so their
+total loss count is constant and positive. In particular the number
+of inside sources never exceeds $k-1$.
+
+Order the two outcomes so that $s\le s'$. Let $\sigma$ be the old inside
+source count and $z,z'$ the old and new total payments to insiders.
+Since every change is reversible we must show $|z'-z|\le A$.
+The new inside source count is $\sigma+s'-s$. Four cases remain:
+$s=s'\le2$, then $s=1<s'$, then $s=2<s'$, and finally $s,s'\ge3$.
+At $s=s'\le2$ the mass is unchanged, since outside records also
+determine whether the sole double loser, when present, is inside.
+
+\begin{table}[tb]
+\centering
+\caption{A coalition of $k\le3$ players going from two to at least
+three sources. Payments are in units of $1/D$, where $D=3n-11$, and
+$t=D/(n-2)$.}
+\label{tab:change}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\sigma$ & $h$ & $z$ & Range containing $z'$ & $z'-z$ at most & $z-z'$ at most\\
+\midrule
+1 & 0 & $x+2$ & $[1,2t]$ & $2t-A$ & $A$ \\
+1 & 1 & $x+1$ & $[1,2t]$ & $2t-A$ & $x$ \\
+0 & 0 & $k$ & $[1,(k-1)t]$ & $(k-1)(t-1)$ & $k-1$ \\
+0 & 1 & $k-1$ & $[1,(k-1)t]$ & $(k-1)(t-1)$ & $k-2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{One initial source.}
+Suppose $s=1$ and $s'=2$. The double loser must be inside, since
+no one was high initially. If $\sigma=1$ then $z=D$ and both new sources
+are inside, giving $z'\ge2x=D-A$. If $\sigma=0$ then $z=0$. A source
+and the double loser now occupy two inside places. At most one
+insider remains to collect a unit, giving $z'\le x+1=A$.
+
+If $s'\ge3$, we need two additional inside sources. Since at most
+two are possible, $k=3$, $\sigma=0$ and $s'=3$. The three initial single
+losses concentrate on one insider. Exactly $n-1$ players are now low,
+two of them inside. Hence $z=0$ and $z'=2D/(n-1)\le A$, since
+$(n-1)A-2D=(n-5)^2$.
+
+\paragraph{Two initial sources.}
+Suppose $s=2$ and $s'\ge3$. Let $h$ be one if the initial double
+loser belongs to the coalition, zero otherwise. The insiders have
+$k-\sigma+h$ losses. Their final source count is strictly larger than
+$\sigma$ and at most $k-1$, so $\sigma\le1$. If $\sigma=1$, then $k=3$
+and two insiders end as sources. In all cases there must be at least
+one high insider after the change. Otherwise the final inside loss
+count would be at most $k-\sigma-1$.
+
+At most two players in total are now high. For $h=0$ the insiders have
+at most three losses, allowing only one high insider, with one high
+outsider. For $h=1$ there are at most four losses inside and no high
+outsider. There is at least one high player, so the number of low
+players is between $n-2$ and $n-1$. A new low share therefore lies
+between $D/(n-1)\ge1$ and $t=D/(n-2)$.
+
+There is a new inside source and at least one high insider. Thus the
+number of low insiders lies between one and $k-1$. With $\sigma=1$ it
+is exactly two. For the old payment, $\sigma$ sources get $x$ apiece and
+$k-\sigma-h$ single losers get one each. These observations give the
+intervals in Table~\ref{tab:change}. For instance, with $\sigma=0$ and
+$h=1$ the coalition starts with $k-1$ units and ends with at most
+$(k-1)t$, so its increase is at most $(k-1)(t-1)$.
+
+
+The last two columns are bounded by $A$. Indeed $k-1\le2\le A$,
+$t\le A$ and $2(t-1)\le A$. After multiplying through by $n-2$
+the last two inequalities reduce to $(n-4)^2+1\ge0$ and
+$(n-5)(n-4)+4\ge0$.
+
+\paragraph{At least three sources on each side.}
+The number $\lambda$ of low outsiders is fixed. If $c$ insiders are low,
+the coalition receives $Dc/(\lambda+c)$, increasing weakly in $c$. Call
+the smaller of the two inside low counts $c$ and the larger $c'$. We
+bound $D(c'/(\lambda+c')-c/(\lambda+c))$ by taking the extreme counts in
+each range.
+{\tabledisplay
+\[
+ |z'-z|\le
+ \begin{cases}
+ D\bigl(3/(\lambda+3)-1/(\lambda+1)\bigr) & 1\le c\le c'\le3,\\
+ 2D/(\lambda+2) & c=0,\quad c'\le2.
+ \end{cases}
+\]}%
+For the first bound, $3/(\lambda+3)-1/(\lambda+1)\le1/3$ reduces to
+$(\lambda-1)^2+2\ge0$, and $D/3\le A$. For the second, when $c=0$ the
+insiders have at least $2k$ losses. They cannot all be low on the
+other side, proving $c'\le k-1\le2$. On the side with no low insider
+all sources are outside, so $\lambda\ge3$. All $n-\lambda$ other players
+have at least two losses, giving $2(n-\lambda)\le n-1$. For $n\ge6$ this
+forces $\lambda\ge4$, so $2D/(\lambda+2)\le D/3$. At $n=5$ we have
+$2D/(\lambda+2)\le2D/5\le A$.
+This exhausts the reversible changes.
+\end{proof}
+
+\section{Random schedules}
+
+Here the labelled schedule is random and the orientation remains
+adversarial. Ding and Weinberg~\cite{dw} study random match outcomes
+on a complete schedule. The estimates below and the complexity reduction
+are paper proofs. High probability means probability tending to one as
+$n\to\infty$. On these schedules the deficiency vanishes and optimal
+supports are close to independent sets, so $K$ is governed by the
+independence number.
+
+\begin{theorem}[Paper proof]\label{thm:gnp}
+For $G(n,p)$ at fixed $0<p<1$, set $b=1/(1-p)$. With high probability
+\[
+  K=a=2\log_b n-2\log_b\log_b n+O(1).
+\]
+In particular, $1-\gain_2\sim 1/(2\log_b n)$, also under monotonicity.
+\end{theorem}
+\begin{proof}
+We adapt the clique-number argument of Bollob\'as and Erd\H{o}s~\cite{be}
+on the complement. Let $\mu_j=\binom nj b^{-\binom j2}$ be the expected
+number of independent $j$-sets. Take $t$ largest with $\mu_t\ge\log n$.
+For $j=2\log_b n-2\log_b\log_b n+c$ with bounded $c$, Stirling gives
+\[
+ \frac{\log_b\mu_j}{j}
+ =\log_b n-\log_b j+\log_b e-(j-1)/2+o(1)
+ =\log_b(e/2)+(1-c)/2+o(1).
+\]
+Taking $c$ a sufficiently large negative or positive constant brackets
+$t$, since the ratio $\mu_{j+1}/\mu_j$ decreases in $j$. This proves
+the claimed expansion. For $j\ge t$ the successive ratio
+$(n-j)b^{-j}/(j+1)$ is at most $n^{-1+o(1)}$. In particular
+$\mu_{t+2}=o(1)$ and $a\le t+1$ with high probability.
+
+Normalize the second moment of the count of independent $t$-sets
+by $\mu_t^2$. For intersection size $i$ the contribution equals the
+probability that two uniform independent draws of a $t$-subset meet
+in $i$ places, multiplied by $b^{\binom i2}$ for the doubly counted
+absent edges. For $i=0,1$ the contributions thus sum to at most one.
+For $2\le i\le t/2$, fixing the first set and taking a union bound on
+$i$ of its elements gives
+\[
+ \binom ti(t/n)^i b^{\binom i2}
+ \le \bigl(t^2 b^{t/4}/n\bigr)^i \le n^{-i/2+o(i)} .
+\]
+For $i=t-j>t/2$, choose the $j$ departing and $j$ entering vertices.
+The contribution is
+\[
+ \mu_t^{-1}\binom tj\binom{n-t}j b^{-j(2t-j-1)/2}.
+\]
+At $j=0$ this is at most $1/\log n$. Otherwise the binomials are
+at most $(tn)^j$ together and $(2t-j-1)/2\ge3t/4-1/2$, giving at most
+$\mu_t^{-1}n^{-j/2+o(j)}$. Both ranges have summable geometric bounds
+with ratios tending to zero. The normalized variance therefore tends
+to zero, so $a\ge t$ with
+high probability. A binomial tail bound and union bound give minimum
+degree at least $pn/2$ with high probability. This exceeds $a$, giving
+$\defect(G)=0$, and excludes tree components.
+
+With high probability $s_1\le 3\log_b n$. Indeed, for
+$s=\lceil3\log_b n\rceil$ the expected number of sets with at most $s$
+edges is bounded by
+$\exp(s\log n-\binom s2\log b+O(s\log s))=o(1)$
+by summing over possible edges. A larger set with at most one edge
+per vertex would contain such an $s$-set by averaging.
+A support scoring above $a$ cannot consist only of isolates. Write
+its size as $t+h$ and let $z$ count its cycle vertices. It induces
+$z\ge3$ edges and scores $t+h-z/2> a\ge t$. Thus $3\le z<2h$ and
+$h\ge2$. For $s=t+h\le3\log_b n$ the expected number of such sets
+is at most
+\[
+ \mu_{t+1}\,n^{-(1-o(1))(h-1)}(\kappa_p s^2)^{2h}.
+\]
+This follows by choosing edge locations and multiplying by $p/(1-p)$
+per edge. Since $\mu_{t+1}<\log n$ and $s=O(\log n)$, summing from
+$h=2$ gives $o(1)$. Thus $J=a$, proving the result.
+\end{proof}
+
+\begin{theorem}[Paper proof]\label{thm:reg}
+For a uniformly random $d$-regular schedule with $nd$ even,
+$d\to\infty$ and $d\le n^{1-\xi}$ for fixed $\xi>0$, with high probability
+\[
+   K\sim 2n\log(d)/d,\qquad 1-\gain_2\sim d/(2n\log d).
+\]
+The latter equivalent also holds under monotonicity. At fixed $d\ge3$,
+$(K-a)/n$ tends to zero in probability.
+\end{theorem}
+\begin{proof}
+For growing degree the results of Frieze and {\L}uczak~\cite{fl}
+and Cooper, Frieze, Reed and Riordan~\cite[Theorem~1 and following
+discussion]{cfrr} give $a\sim2n\log(d)/d$ with high probability in this range.
+We bound $s_1$ directly in the simple graph model.
+Fix $\varepsilon>0$ and a set $S$ of
+$s=\lceil(2+\varepsilon)n\log(d)/d\rceil$ vertices. Let $A_j$ count
+graphs with $j$ internal edges and put $\lambda=ds^2/(2n)$. For
+$0\le j<\lfloor\lambda\rfloor$ we claim
+\[
+ A_j(1-o(1))(ds)^2nd\le A_{j+1}\,2(j+1)(nd)^2.
+\]
+There are $q=ds-2j$ crossing edges. Since $s=o(n)$ and
+$2j\le ds^2/n$, we have $q=(1-o(1))ds$ uniformly in $j$. From a
+graph counted by $A_j$ choose two ordered crossing edges $xy,uv$ with
+$x,u\in S$, then an oriented edge $zw$ outside $S$. Make the exchange
+\[
+   xy,uv,zw\ \longmapsto\ xu,yz,vw .
+\]
+We require six distinct endpoints and three absent new edges. This
+preserves all degrees and adds exactly one edge inside $S$.
+
+Among $q^2$ ordered pairs of crossing edges, at most $2dq$ share an
+endpoint. At most $2jd^2$ have $xu$ already present, by choosing its
+orientation and then two neighbours. These exclude fractions $O(1/s)$
+and $O(d/n)$, respectively. Of the $nd$ choices of $zw$, exclude all
+edges meeting $S$, the four endpoints or a neighbour of $y$ or $v$.
+This loses at most $2d(s+4+2d)=o(nd)$ choices and guarantees that
+$yz,vw$ are absent. For the inverse, specifying an oriented internal
+edge $xu$ and two ordered oriented edges $yz,vw$ recovers the old
+edges and all choices. Thus the respective numbers of moves per graph
+satisfy
+\[
+ N_{\mathrm{fwd}}\ge(q^2-2dq-2jd^2)(nd-2d(s+4+2d)),\qquad
+ N_{\mathrm{inv}}\le 2(j+1)(nd)^2 .
+\]
+Summing over the two classes gives the claimed inequality.
+
+Write $M=\lfloor\lambda\rfloor$. With one common error $\rho=o(1)$,
+the inequality gives $A_j\le (j+1)A_{j+1}/((1-\rho)\lambda)$.
+Since $\lambda/s\sim(1+\varepsilon/2)\log d$, eventually $s<M$.
+For $0\le j\le s$, iteration and $A_M\le\sum_i A_i$ give
+\[
+ \Pr(e(S)=j)\le\frac{M!}{j!((1-\rho)\lambda)^{M-j}},
+\]
+where $e(S)$ counts internal edges. The logarithm of the right side
+is $-\lambda+j(1+\log(\lambda/j))+o(\lambda)$ by Stirling, taking the
+middle term to be zero at $j=0$. This term is increasing up to $s$
+and is $o(\lambda)$ there. Summing over $j$ therefore gives
+$\Pr(e(S)\le s)\le\exp(-(1-o(1))\lambda)$. Since
+$\log\binom ns\le s\log(en/s)=(1+o(1))s\log d$, the union bound
+tends to zero. A larger set inducing at most one edge per vertex on
+average would have an $s$-subset with at most $s$ edges, by sampling
+uniformly. Thus $s_1<s$ with high probability. Proposition~\ref{prop:sparse}
+and $K=J\ge a$ give the growing-degree result.
+
+For fixed $d$, condition on the presence of any bounded set of required
+edges with positive joint probability. A further edge $uv$ has conditional
+probability $O(1/n)$. In a graph containing it, switch $uv$ with an
+oriented edge $xy$ away from the required edges, $u,v$ and their
+neighbours, inserting $ux,vy$. There are $nd-O(1)$ choices. For the
+inverse choose a neighbour of $u$ and a neighbour of $v$, giving at most
+$d^2$ choices. Double counting gives the asserted conditional bound.
+
+For each fixed length $\ell$, multiplying around a cycle bounds the
+probability of any embedding by $O(n^{-\ell})$. Summing over at most
+$n^\ell$ embeddings gives bounded expectation. By Markov's inequality,
+for fixed $L$ there are at most $\sqrt n$ cycles of length at most $L$
+with high probability. In an optimal support at most $n/L$ further
+cycles occur, by disjointness. Taking alternate vertices on each odd
+cycle loses half a point per cycle, so
+$0\le K-a\le(\sqrt n+n/L)/2$ on this event. Take $L$ arbitrarily large.
+\end{proof}
+
+\section{Synthesis}
+
+For pairs, Lemma~\ref{lem:lower} gives the lower bound $1-1/K$ on every
+schedule, and Theorem~\ref{thm:price} attains it with a monotone rule
+whenever every component contains a cycle. Theorem~\ref{thm:graph}
+reads $K$ from the schedule as $J-\defect(G)$. The price is therefore
+governed by induced odd cycles and by the shortage of distinct beaters
+for independent sets. A tree component leaves no sourceless outcome.
+Proposition~\ref{prop:trees} and Section~\ref{sec:positive} then leave
+positive unrestricted prices only on $P_3$, $P_5$ and $F_5$, which
+completes Theorem~\ref{thm:main}. On trees the two rule classes
+separate, on stars (Theorem~\ref{thm:star}) and on the fork
+(Proposition~\ref{prop:mono}). Source support changes only the tree case
+(Theorem~\ref{thm:supported}).
+
+For coalitions of size $k$ the ledger takes the place of the marks.
+Theorem~\ref{thm:ledger} gives the lower bound on every schedule and the
+unrestricted price once $K_k\ge k+1$. The bound is also the price for
+triples on complete schedules with $n\ge5$, where $K_3=5/3$
+(Corollary~\ref{cor:complete}), and on bipartite schedules without a
+tree component for $2\le k\le\nu$ (Theorem~\ref{thm:bipledger}). It is
+not the price on $K_{2,3}$, where $K_3=2$ (Theorem~\ref{thm:gap}). With a
+tree component Theorem~\ref{thm:tree} gives the triple price in both
+classes, and it depends on the number of players in the whole field.
+
+\section{Open problems}\label{sec:open}
+
+\paragraph{Monotonicity on trees.}
+Which trees have monotone pair price zero under the unique-source axiom?
+A perfect matching suffices, yet the seven-player example in
+Proposition~\ref{prop:mono} has none. The contrast with stars persists
+as the degree increases. Every star with at least two leaves has positive
+price by Theorem~\ref{thm:star}. For comparison, attach one extra arm
+of length three to the centre of a star with $m\ge3$ leaves. This gives
+zero price for every $m$. The extension beyond $m=3$ is informal.
+The notes in the electronic supplement give the payment table and an exact replay of
+its affine inequalities. Can one characterize zero price by the lengths
+of the arms for trees with just one branching vertex?
+
+\paragraph{Triples below the threshold.}
+Which noncomplete schedules with $0<K_3<4$ attain $1-1/K_3$? On $K_{2,3}$
+the gap is $6/11-1/2=1/22$. For bipartite schedules without a tree
+component the remaining case is matching number two.
+
+\paragraph{Larger coalitions.}
+Does $K_k\ge k+1$ suffice to attain $1-1/K_k$ under monotonicity
+for $k\ge3$? The proof of Theorem~\ref{thm:ledger} allows independent
+cover choices at different outcomes. For pairs, the common choice of
+$X$ in Theorem~\ref{thm:price} controls how the payments change when
+one player throws a match.
+
+\section{Formal verification}\label{sec:verification}
+
+The Lean development is the public repository
+\url{https://github.com/abenenson/schedule-collusion}, release v1.0.0.
+The electronic supplement cited in this paper consists of the
+certificate data in its directory \texttt{ScheduleCollusion/Tree} and the
+notes in its file \texttt{paper/NOTES.md}. Table~\ref{tab:verification} lists the Lean declarations, in the
+namespace \texttt{ScheduleCollusion}. They use only the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Lean also checks the finite certificates of Section~\ref{sec:trees} and
+interprets them as statements about rules. Corollary~\ref{cor:complete}
+imports the walk rule of~\cite{deletion}, version 1.0.0.
+
+\par\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\captionsetup{hypcap=false}
+\captionof{table}{Lean declarations for the numbered results, and the status of
+the remaining statements.}
+\label{tab:verification}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{13.0cm}@{}}
+\toprule
+Result & Lean declarations \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{alpha\_pair}, \texttt{alpha\_cyclic\_monotone}, \texttt{Tree.alpha\_tree\_component}, \texttt{Tree.alpha\_tree\_other}, \texttt{alpha\_pathGraph\_three}, \texttt{alpha\_pathGraph\_five}, \texttt{alpha\_forkGraph} \\
+Lemma~\ref{lem:dual} & \texttt{Bipartite.konig}, \texttt{Fractional.weak}, \texttt{Fractional.duality} \\
+Lemma~\ref{lem:lower} & \texttt{ledger\_bound}, \texttt{Kk\_two}, \texttt{K\_attained}, \texttt{packing\_bound} \\
+Lemma~\ref{lem:remove} & \texttt{remove\_sources} \\
+Lemma~\ref{lem:strip} & \texttt{strip} \\
+Theorem~\ref{thm:graph} & \texttt{support\_le\_J}, \texttt{low\_cover}, \texttt{K\_eq\_J\_sub\_delta} \\
+Theorem~\ref{thm:price} & \texttt{alpha\_cyclic}, \texttt{alpha\_cyclic\_monotone}, \texttt{K\_complete} \\
+Corollary~\ref{cor:delete} & \texttt{half\_le\_gain}, \texttt{alpha\_delete\_one}, \texttt{alpha\_two\_regular} \\
+Proposition~\ref{prop:trees} & \texttt{Tree.bridge}, \texttt{Tree.vertex\_join}, \texttt{Tree.alpha\_tree} \\
+Theorem~\ref{thm:star} & \texttt{alpha\_star\_monotone}, \texttt{alpha\_star} \\
+Proposition~\ref{prop:mono} & \texttt{Tree.alpha\_path5\_monotone}, \texttt{Tree.alpha\_fork\_monotone}, \texttt{Tree.alpha\_perfect\_monotone}, \texttt{broomSeven\_example} \\
+Theorem~\ref{thm:supported} & \texttt{alpha\_supported} \\
+Proposition~\ref{prop:sparse} & \texttt{K\_le\_sparse}, \texttt{K\_sandwich}, \texttt{sparse\_le\_missing}, \texttt{K\_bipartite}, \texttt{K\_regular}, \texttt{regular\_lower} \\
+Theorem~\ref{thm:ledger} & \texttt{Hypergraph.duality}, \texttt{ledger\_bound}, \texttt{Kk\_two}, \texttt{alpha\_ledger} \\
+Corollary~\ref{cor:complete} & \texttt{Kk\_complete\_three}, \texttt{alpha\_complete\_triples} \\
+Theorem~\ref{thm:bipledger} & \texttt{Kk\_bipartite}, \texttt{alpha\_bipartite} \\
+Theorem~\ref{thm:gap} & \texttt{K23\_ledger}, \texttt{alpha\_K23}, \texttt{alpha\_K23\_monotone} \\
+Theorem~\ref{thm:tree} & \texttt{alpha\_tree\_trivial}, \texttt{alpha\_tree\_triples}, \texttt{alpha\_tree\_triples\_monotone}, \texttt{alpha\_triples\_of\_tree\_component} \\
+\midrule
+Theorem~\ref{thm:hard} & Paper proof, hardness \\
+Theorems~\ref{thm:gnp}, \ref{thm:reg} & Paper proofs, random schedules \\
+Section~\ref{sec:ledger} & Complete triples at $n=3,4$, from the literature~\cite{ssw,yorke} \\
+Section~\ref{sec:open} & Brooms with $m\ge4$ ordinary leaves, informal, with an exact replay in the electronic supplement \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\medskip
+\FloatBarrier
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\raggedright
+\bibitem{ak} P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theoretical Computer Science} 237 (2000), 123--134.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\bibitem{altman} A. Altman and R. Kleinberg.
+Nonmanipulable randomized tournament selections.
+\emph{AAAI 2010}, 686--690.
+\href{https://doi.org/10.1609/aaai.v24i1.7613}{doi:10.1609/aaai.v24i1.7613}.
+\bibitem{apt} A. Altman, A. D. Procaccia and M. Tennenholtz.
+Nonmanipulable selections from a tournament.
+\emph{IJCAI 2009}, 27--32.
+\url{https://ijcai.org/proceedings/2009/0016.pdf}.
+\bibitem{aziz} H. Aziz, M. Brill, F. Fischer, P. Harrenstein, J. Lang and H. G. Seedig.
+Possible and necessary winners of partial tournaments.
+\emph{Journal of Artificial Intelligence Research} 54 (2015), 493--534.
+\href{https://doi.org/10.1613/jair.4856}{doi:10.1613/jair.4856}.
+\bibitem{deletion} A. Benenson.
+Random deletion and the limits of collusion in round-robin tournaments.
+\href{https://github.com/abenenson/tournament-collusion/tree/v1.0.0}{Version 1.0.0}, 2026.
+\href{https://doi.org/10.5281/zenodo.25224237}{doi:10.5281/zenodo.25224237}.
+\bibitem{be} B. Bollob\'as and P. Erd\H{o}s. Cliques in random graphs.
+\emph{Mathematical Proceedings of the Cambridge Philosophical Society} 80 (1976), 419--427.
+\href{https://doi.org/10.1017/S0305004100053056}{doi:10.1017/S0305004100053056}.
+\bibitem{cfrr} C. Cooper, A. Frieze, B. Reed and O. Riordan.
+Random regular graphs of non-constant degree: independence and chromatic number.
+\emph{Combinatorics, Probability and Computing} 11 (2002), 323--341.
+\href{https://doi.org/10.1017/S0963548302005254}{doi:10.1017/S0963548302005254}.
+\bibitem{dinev} A. Dinev and S. M. Weinberg.
+Tight bounds on 3-team manipulations in Randomized Death Match.
+\emph{WINE 2022}, 273--291.
+\href{https://doi.org/10.1007/978-3-031-22832-2_16}{doi:10.1007/978-3-031-22832-2\_16}.
+\bibitem{dlw} Ke Ding, B. Li and F. Wang.
+How well can strategyproof tournament rules resist pairwise manipulation?
+\href{https://arxiv.org/abs/2609.07062}{arXiv:2609.07062}, 2026.
+\bibitem{dw} Kimberly Ding and S. M. Weinberg.
+Approximately strategyproof tournament rules in the probabilistic setting.
+\emph{ITCS 2021}, LIPIcs 185, 14:1--14:20.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2021.14}{doi:10.4230/LIPIcs.ITCS.2021.14}.
+\bibitem{fl} A. M. Frieze and T. {\L}uczak.
+On the independence and chromatic numbers of random regular graphs.
+\emph{Journal of Combinatorial Theory, Series B} 54 (1992), 123--132.
+\href{https://doi.org/10.1016/0095-8956(92)90070-E}{doi:10.1016/0095-8956(92)90070-E}.
+\bibitem{hakimi} S. L. Hakimi.
+On the degrees of the vertices of a directed graph.
+\emph{Journal of the Franklin Institute} 279 (1965), 290--308.
+\href{https://doi.org/10.1016/0016-0032(65)90340-6}{doi:10.1016/0016-0032(65)90340-6}.
+\bibitem{larson} C. E. Larson.
+The critical independence number and an independence decomposition.
+\emph{European Journal of Combinatorics} 32 (2011), 294--300.
+\href{https://doi.org/10.1016/j.ejc.2010.10.004}{doi:10.1016/j.ejc.2010.10.004}.
+\bibitem{mss} D. Mik\v{s}an\'ik, A. Schvartzman and J. Soukup.
+On approximately strategy-proof tournament rules for collusions of size at least three.
+\emph{ADT 2024}, LNCS 15248, 33--47.
+\href{https://doi.org/10.1007/978-3-031-73903-3_3}{doi:10.1007/978-3-031-73903-3\_3}.
+\href{https://arxiv.org/abs/2407.17569}{arXiv:2407.17569}.
+\bibitem{psw} D. Pennock, D. Schoepflin and K. Wang.
+Strategyproof tournament rules for teams with a constant degree of selfishness.
+\emph{WINE 2025}, 502--520, Springer, 2026.
+\href{https://doi.org/10.1007/978-3-032-18660-7_27}{doi:10.1007/978-3-032-18660-7\_27}.
+\bibitem{psx} D. Pennock, A. Schvartzman and E. Xue.
+Toward fair and strategyproof tournament rules for tournaments with partially transferable utilities.
+\emph{ADT 2024}, LNCS 15248, 174--188.
+\href{https://doi.org/10.1007/978-3-031-73903-3_12}{doi:10.1007/978-3-031-73903-3\_12}.
+\href{https://arxiv.org/abs/2408.10346}{arXiv:2408.10346}.
+\bibitem{su} E. R. Scheinerman and D. H. Ullman.
+\href{https://www.ams.jhu.edu/ers/wp-content/uploads/2015/12/fgt.pdf}{\emph{Fractional Graph Theory. A Rational Approach to the Theory of Graphs}}.
+Wiley, 1997. ISBN 0-471-17864-0.
+\bibitem{ssw} J. Schneider, A. Schvartzman and S. M. Weinberg.
+Condorcet-consistent and approximately strategyproof tournament rules.
+\emph{ITCS 2017}, LIPIcs 67, 35:1--35:20.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2017.35}{doi:10.4230/LIPIcs.ITCS.2017.35}.
+\href{https://arxiv.org/abs/1605.09733}{arXiv:1605.09733}.
+\bibitem{swzz} A. Schvartzman, S. M. Weinberg, E. Zlatin and A. Zuo.
+Approximately strategyproof tournament rules: on large manipulating sets and cover-consistence.
+\emph{ITCS 2020}, LIPIcs 151, 3:1--3:25.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.3}{doi:10.4230/LIPIcs.ITCS.2020.3}.
+\bibitem{yorke} H. Yorke.
+Exact optimal manipulability of Condorcet-consistent tournament rules
+against three-team coalitions on at most eight teams.
+Manuscript, journal-version build, 25 October 2026.
+\url{https://github.com/valyuAI/research/blob/83736f4a4167748fa51aedb7c0ff7deee7b0fe31/economics/social-choice/tournament-rules/three-team-manipulation-exact/paper.tex}.
+\bibitem{zhang} C.-Q. Zhang.
+Finding critical independent sets and critical vertex subsets are polynomial problems.
+\emph{SIAM Journal on Discrete Mathematics} 3 (1990), 431--438.
+\href{https://doi.org/10.1137/0403037}{doi:10.1137/0403037}.
+\end{thebibliography}
+\endgroup
+\end{document}
